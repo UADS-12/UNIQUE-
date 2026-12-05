@@ -1,0 +1,20 @@
+const fs=require('node:fs');
+const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
+const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+const readme=fs.readFileSync('README.md','utf8');
+const report=fs.readFileSync('IMPLEMENTATION-REPORT.md','utf8');
+const audit=fs.readFileSync('UADS-FULL-AUDIT-REPORT.md','utf8');
+const log=fs.readFileSync('UPGRADE-LOG.md','utf8');
+const checks=[
+ ['package version is 1.3.9',pkg.version==='1.3.9'],
+ ['lockfile version matches package',lock.version===pkg.version&&lock.packages[''].version===pkg.version],
+ ['README identifies v1.3.9',readme.includes('v1.3.9')],
+ ['implementation report identifies v1.3.9',report.includes('(v1.3.9)')],
+ ['full audit is included',audit.includes('UADS Full Project Audit')],
+ ['upgrade log records v1.3.9',log.includes('v1.3.9 — administrator API route-guard regression coverage')],
+ ['13-hour refund policy is explicit',readme.includes('13-hour')&&audit.includes('13-hour')],
+ ['release does not claim production deployment',audit.includes('NOT CLEARED')&&audit.includes('not verified')]
+];
+for(const [name,ok] of checks)console.log(`${ok?'PASS':'FAIL'} ${name}`);
+if(checks.some(x=>!x[1]))process.exit(1);
+console.log(`${checks.length}/${checks.length} release documentation checks passed.`);

@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const s=fs.readFileSync('server.js','utf8');
+assert.match(s,/api\/admin\/best-sellers/);
+assert.match(s,/payment_status='Paid' AND delivery_status='Delivered'/);
+assert.match(s,/date\(delivered_at\)>=\?/);
+assert.match(s,/Start date must be on or before end date/);
+assert.match(s,/basis:'Paid and delivered orders only'/);
+console.log('Best-seller report safety: 5/5 passed');

@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { manualRefundStatus } = require('./paystack-refund-status');
+assert.equal(manualRefundStatus('processed'), 'Completed');
+assert.equal(manualRefundStatus('failed'), 'Failed');
+assert.equal(manualRefundStatus('needs-attention'), 'Under review');
+assert.equal(manualRefundStatus('needs_attention'), 'Under review');
+assert.equal(manualRefundStatus('needs attention'), 'Under review');
+assert.equal(manualRefundStatus('pending'), 'Processing');
+assert.equal(manualRefundStatus('processing'), 'Processing');
+assert.equal(manualRefundStatus('queued'), 'Processing');
+assert.equal(manualRefundStatus('unknown'), null);
+assert.equal(manualRefundStatus(''), null);
+console.log('Paystack refund status mapping tests: 10/10 passed.');

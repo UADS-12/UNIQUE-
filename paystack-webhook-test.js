@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),crypto=require('node:crypto'),{verify}=require('./paystack-webhook');
+const raw=Buffer.from('{"event":"charge.success","data":{"reference":"UADS-1"}}'),whsec='whsec_test_secret',key='sk_test_demo',now=1800000000;
+const digest=crypto.createHmac('sha512',whsec).update(String(now)+'.').update(raw).digest('hex');
+assert.equal(verify({rawBody:raw,headers:{'Paystack-Signature':`t=${now},v1=whk_demo:${digest}`},webhookSecret:whsec,nowSeconds:now}).ok,true);
+assert.equal(verify({rawBody:raw,headers:{'Paystack-Signature':`t=${now-301},v1=whk_demo:${digest}`},webhookSecret:whsec,nowSeconds:now}).ok,false);
+assert.equal(verify({rawBody:raw,headers:{'Paystack-Signature':`t=${now},v1=whk_demo:${'0'.repeat(128)}`},webhookSecret:whsec,nowSeconds:now}).ok,false);
+const legacy=crypto.createHmac('sha512',key).update(raw).digest('hex');assert.equal(verify({rawBody:raw,headers:{'X-Paystack-Signature':legacy},secretKey:key,nowSeconds:now}).ok,true);
+assert.equal(verify({rawBody:raw,headers:{'X-Paystack-Signature':legacy},secretKey:key,webhookSecret:whsec,nowSeconds:now}).method,'legacy');
+assert.equal(verify({rawBody:null,headers:{},secretKey:key}).ok,false);
+console.log('Paystack webhook signature tests: 6/6 passed.');

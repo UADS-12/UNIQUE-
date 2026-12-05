@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+const s=require('./supplier-bridge');
+const crypto=require('node:crypto');
+const env={DATAPLUG_API_KEY:'private-test-key',UADS_SUPPLIER_NETWORKS:'MTN,TELECEL,AT',UADS_SUPPLIER_AUTO_DELIVERY:'false',DATAPLUG_WEBHOOK_SECRET:'whsec_test'};
+const cfg=s.config(env);
+assert.equal(cfg.configured,true);assert.equal(cfg.base,s.BASE);assert.deepEqual(cfg.networks,['MTN','TELECEL','AT']);assert.equal(cfg.autoDelivery,false);
+assert.equal(s.config({...env,DATAPLUG_API_KEY:''}).configured,false);assert.equal(s.config({...env,DATAPLUG_API_KEY:'',UADS_SUPPLIER_API_KEY:'legacy-gateway-key'}).configured,false);assert.deepEqual(s.config({...env,UADS_SUPPLIER_NETWORKS:'not-a-network'}).networks,[]);
+assert.equal(s.normalizeNetwork('AirtelTigo'),'AT');assert.equal(s.normalizeNetwork('unknown'),null);
+assert.equal(s.decodePackage(s.encodePackage({network:'mtn',size_gb:2,price:7.8})).size_gb,2);
+(async()=>{
+ const calls=[];
+ const fake=async(url,init)=>{calls.push({url,init});return {ok:true,status:200,json:async()=>({success:true,data:[{network:'mtn',size_gb:1,price:3.9}]})}};
+ const pkgs=await s.getPackages('mtn',{config:cfg,fetch:fake});assert.equal(pkgs[0].size_gb,1);assert.match(calls[0].url,/get-packages\?network=mtn$/);
+ const balance=await s.getBalance({config:cfg,fetch:async()=>({ok:true,status:200,json:async()=>({success:true,data:{balance:100,currency:'GHS'}})})});assert.equal(balance.balance,100);
+ const purchase=await s.purchase({bundleCode:s.encodePackage({network:'mtn',size_gb:1}),recipient:'0241234567'},{config:cfg,fetch:async(url,init)=>{const b=JSON.parse(init.body);assert.equal(b.network,'mtn');assert.equal(b.size_gb,1);return {ok:true,status:200,json:async()=>({success:true,data:{order_id:'ORDER-1',provider_reference:'P-1',status:'processing'}})}}});assert.equal(purchase.supplierOrderId,'ORDER-1');
+ const special=await s.purchase({bundleCode:s.encodePackage({network:'mtn_special',size_gb:1,size_gb_text:'1GB + 200MINS'}),recipient:'0241234567'},{config:cfg,fetch:async(url,init)=>{assert.equal(JSON.parse(init.body).size_gb_text,'1GB + 200MINS');return {ok:true,status:200,json:async()=>({success:true,data:{order_id:'ORDER-2',status:'processing'}})}}});assert.equal(special.status,'processing');
+ const tracked=await s.trackOrder('ORDER-1',{config:cfg,fetch:async()=>({ok:true,status:200,json:async()=>({success:true,data:{order_id:'ORDER-1',status:'delivered'}})})});assert.equal(tracked.status,'delivered');
+ const ts=String(Math.floor(Date.now()/1000)),raw=Buffer.from('{"id":"evt-1"}'),sig=crypto.createHmac('sha256','whsec_test').update(ts+'.').update(raw).digest('hex');assert.equal(s.verifyWebhook(raw,{'x-webhook-timestamp':ts,'x-webhook-signature':'sha256='+sig},'whsec_test'),true);assert.equal(s.verifyWebhook(raw,{'x-webhook-timestamp':ts,'x-webhook-signature':'sha256='+sig},'wrong-secret'),false);
+ await assert.rejects(()=>s.purchase({bundleCode:'bad-code',recipient:'0241234567'},{config:cfg,fetch:fake}),/valid DATAPLUG package mapping/);
+ await assert.rejects(()=>s.purchase({bundleCode:s.encodePackage({network:'telecel',size_gb:1}),recipient:'0201234567'},{config:s.config({...env,UADS_SUPPLIER_NETWORKS:'MTN'}),fetch:fake}),/not enabled/);
+ console.log('DATAPLUG supplier bridge tests: 16/16 passed.');
+})().catch(e=>{console.error(e);process.exit(1)});

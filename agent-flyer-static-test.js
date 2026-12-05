@@ -1,0 +1,3 @@
+const fs=require('fs'),assert=require('assert');const h=fs.readFileSync('public/agent-dashboard.html','utf8');
+const checks=[['flyer maker controls exist',h.includes('id="flyerHeadline"')&&h.includes('makeFlyer()')],['flyer includes full UADS business name',h.includes('UNIQUE AND AUTHORISED')&&h.includes('DATA SHOP')],['flyer uses agent storefront link',h.includes("location.origin+'/agent/'")],['flyer uses current agent storefront prices',h.includes('rPrices||[]')&&h.includes('storefront_price')],['flyer supports native share or PNG download',h.includes('navigator.share')&&h.includes("a.download='uads-agent-flyer.png'")]];
+for(const [n,ok] of checks){assert.ok(ok,n);console.log('PASS',n)}console.log(`${checks.length}/${checks.length} agent-flyer checks passed`)

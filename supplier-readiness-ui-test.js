@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('public/app.html','utf8');
+assert.match(html,/Supplier readiness and backup protection/);
+assert.match(html,/Refresh readiness/);
+assert.match(html,/Check low-balance warning/);
+assert.match(html,/Recent supplier attempts/);
+assert.match(html,/api\('GET','\/admin\/supplier-readiness'\)/);
+assert.match(html,/api\('GET','\/admin\/supplier-attempts'\)/);
+assert.match(html,/api\('POST','\/admin\/supplier-module\/check-balance-alert'/);
+assert.match(html,/Automatic failover:/);
+console.log('Supplier readiness admin UI: 8/8 passed');

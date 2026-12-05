@@ -1,0 +1,25 @@
+const fs=require('fs'),assert=require('assert');
+const server=fs.readFileSync('server.js','utf8'),app=fs.readFileSync('public/app.html','utf8'),agent=fs.readFileSync('public/agent-dashboard.html','utf8');
+let passed=0;function c(n,v){assert.ok(v,n);passed++;console.log('PASS',n)}
+const route=server.slice(server.indexOf("app.patch('/api/admin/orders/:ref/delivery-confirmation'"),server.indexOf("app.patch('/api/admin/orders/:ref/status'"));
+c('manual delivery confirmation re-reads order inside write transaction',/BEGIN IMMEDIATE[\s\S]*SELECT \* FROM orders WHERE id=\?/.test(route));
+c('manual confirmation rejects refund-pending and closed states',/\['Delivered','Refund Pending','Refunded','Cancelled','Failed'\]/.test(route));
+c('manual confirmation rejects any automatic refund record',/SELECT id,status FROM agent_auto_refunds WHERE order_id=\?/.test(route));
+c('manual confirmation rejects active or completed customer refund',/status IN\('Requested','Under review','Approved','Processing','Completed'\)/.test(route));
+c('delivery update checks affected row count before events/rewards',/if\(!deliveryWrite\.changes\)/.test(route));
+c('manual delivery writes canonical delivered status and timestamp',/status='Delivered',delivery_status='Delivered',delivered_at=\?/.test(route));
+c('manual delivery event and audit log persist',/order_events[\s\S]*delivery_confirmed/.test(route));
+c('customer receives delivery notification only after commit',/COMMIT[\s\S]*notify\(o\.customer_id,'Order delivered'/.test(route));
+const supplier=server.slice(server.indexOf('async function processSupplierDelivery(orderId){'),server.indexOf('\nasync function reconcileSupplierDeliveries',server.indexOf('async function processSupplierDelivery(orderId){')));
+c('supplier submission is blocked when any automatic refund record exists',/agent_auto_refunds WHERE order_id=\?/.test(supplier));
+c('supplier submission is blocked by active manual refund',/refunds WHERE order_id=\? AND status IN\('Requested','Under review','Approved','Processing','Completed'\)/.test(supplier));
+c('supplier delivery cannot overwrite refund or closed order states',/status NOT IN\('Refund Pending','Refunded','Cancelled','Failed'\)/.test(supplier));
+c('supplier conflict moves job to needs verification instead of falsely marking order delivered',/Supplier reported delivery but UADS order is locked[\s\S]*status='Needs verification'/.test(supplier));
+c('13-hour refund worker keeps delivered orders out of refund eligibility',/delivery_status<>'Delivered'[\s\S]*13\.0\/24/.test(server.slice(server.indexOf('async function processAutomaticRefunds(){'))));
+c('customer order list shows canonical delivery state and timestamp',/Delivery: \$\{esc\(o\.delivery_status\)\}[\s\S]*o\.delivered_at/.test(app));
+c('customer tracking shows canonical status and delivered time',/j\.delivery_status[\s\S]*j\.delivered_at/.test(app));
+c('admin orders have a delivery status filter',/deliveryStatusFilter/.test(app));
+c('admin filter applies delivery status',/el\.dataset\.deliveryStatus===ds/.test(app));
+c('agent dashboard shows delivery state in order records',/Delivery: \$\{esc\(o\.delivery_status\)\}/.test(agent));
+c('agent dashboard shows delivered count and earned only from delivered orders',/Delivered[\s\S]*Earned from delivered orders/.test(agent));
+console.log(`\n${passed}/${passed} delivery lifecycle consistency checks passed.`);
