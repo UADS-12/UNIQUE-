@@ -1,6 +1,8 @@
 name: UADS runtime regression tests
 
 on:
+  push:
+    branches: [uads-dataplug-webhook-hardening]
   pull_request:
     branches: [main]
   workflow_dispatch:
