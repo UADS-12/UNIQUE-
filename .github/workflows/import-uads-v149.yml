@@ -1,0 +1,61 @@
+name: Import UADS v1.4.9 source package
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - uads-v1.4.9-integration
+    paths:
+      - staging/UADS_2026-12-06_OPENAI_BLUEPRINT_CONFIG_v1.4.9.zip
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uads-v149-source-import
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: uads-v1.4.9-integration
+          fetch-depth: 0
+
+      - name: Verify and unpack release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="staging/UADS_2026-12-06_OPENAI_BLUEPRINT_CONFIG_v1.4.9.zip"
+          test -s "$archive"
+          mkdir -p /tmp/uads-v149
+          unzip -q "$archive" -d /tmp/uads-v149
+          test -d /tmp/uads-v149/uads_work
+          cd /tmp/uads-v149/uads_work
+          test -s CHECKSUMS.sha256
+          sha256sum -c CHECKSUMS.sha256
+
+      - name: Copy verified package into repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          rsync -a /tmp/uads-v149/uads_work/ ./ --exclude='.git/' --exclude='.github/' --exclude='staging/'
+          rm -f staging/UADS_2026-12-06_OPENAI_BLUEPRINT_CONFIG_v1.4.9.zip
+          rmdir staging 2>/dev/null || true
+
+      - name: Commit imported source on integration branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to import."
+            exit 0
+          fi
+          git commit -m "Import verified UADS v1.4.9 source package"
+          git push origin HEAD:uads-v1.4.9-integration
