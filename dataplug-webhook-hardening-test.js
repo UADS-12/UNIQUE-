@@ -14,7 +14,7 @@ const checks=[
  ['matches event type header to payload',/event\.event!==headerEventType/.test(route)],
  ['uses exact event ID for deduplication',/const eventId=headerEventId\.slice/.test(route)],
  ['verifies HMAC against raw request bytes',/verifyWebhook\(raw,req\.headers,secret\)/.test(route)],
- ['requires 10-digit Unix-second timestamp',/!\/\^\\d\{10\}\$\/\.test\(ts\)/.test(bridge)],
+ ['requires 10-digit Unix-second timestamp',bridge.includes("!/^\\d{10}$/.test(ts)")],
  ['enforces five-minute replay window',/Math\.abs\(nowMs\/1000-seconds\)>300/.test(bridge)],
  ['uses constant-time signature comparison',/timingSafeEqual\(actual,expected\)/.test(bridge)],
  ['protects terminal supplier job states',/status NOT IN\('Completed','Failed','Refunded'\)/.test(route)],
