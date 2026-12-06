@@ -20,5 +20,5 @@ const checks=[
  ['protects terminal supplier job states',/status NOT IN\('Completed','Failed','Refunded'\)/.test(route)],
  ['reconciles terminal supplier events',/setImmediate\(\(\)=>processSupplierDelivery/.test(route)],
 ];
-for(const [name,pattern] of checks)assert.match(name==='requires 10-digit Unix-second timestamp'?bridge:route,pattern,name);
+for(const [name,passed] of checks)assert.ok(passed,name);
 console.log('Primary DataPlug webhook hardening: '+checks.length+' PASS, 0 FAIL');
