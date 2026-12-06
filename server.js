@@ -417,10 +417,9 @@ app.post('/api/admin/supplier-module/webhook/register',A,limit('supplierwebhook'
   const url=origin+'/webhooks/dataplug';
   const saved=await supplierBridge.webhookSettings({action:'set',url,enabled:false});
   const returned=String(saved.signing_secret||saved.signingSecret||saved.webhook_secret||saved.secret||'');
-  if(returned){
-   const a=Buffer.from(returned),b=Buffer.from(c.webhookSecret);
-   if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return bad(res,'The provider signing secret does not match the server configuration. Keep the webhook disabled, configure the matching secret privately, then retry.',409);
-  }
+  if(!returned)return bad(res,'DataPlug did not return a signing secret for verification. The webhook remains disabled; do not enable it until the provider secret can be verified against DATAPLUG_WEBHOOK_SECRET.',409);
+  const a=Buffer.from(returned),b=Buffer.from(c.webhookSecret);
+  if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return bad(res,'The provider signing secret does not match the server configuration. Keep the webhook disabled, configure the matching secret privately, then retry.',409);
   await supplierBridge.webhookSettings({action:'enable'});
   log('admin:'+req.user.email,'dataplug_webhook_registered',url);
   return res.json({ok:true,url,enabled:true,secretReturned:false,note:'Webhook URL registered and enabled. The signing secret was never sent to this browser. Keep DATAPLUG_WEBHOOK_SECRET private in the hosting environment.'});
