@@ -1,0 +1,30 @@
+name: UADS runtime regression tests
+
+on:
+  push:
+    branches: [uads-dataplug-webhook-hardening]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run static and webhook regression suite
+        run: npm run test:static
+      - name: Run SQLite integration and backup tests
+        run: npm run test:sqlite
