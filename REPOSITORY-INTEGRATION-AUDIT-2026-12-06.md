@@ -1,33 +1,46 @@
 # UADS repository integration audit — 6 December 2026
 
 ## Scope
-Compared the primary repository `UADS-12/UNIQUE-` against the legacy reference repository `UADS-12/UNIQUE-AND-AUTHORISED-DATA-`. This audit was performed on isolated review branches; neither default branch was changed.
+Compared the primary repository `UADS-12/UNIQUE-` against the legacy reference repository `UADS-12/UNIQUE-AND-AUTHORISED-DATA-`. Review work is isolated on dedicated branches; neither default branch has been changed.
 
 ## Decision
-Keep `UNIQUE-` as the sole master application source. Keep `UNIQUE-AND-AUTHORISED-DATA-` as a read-only historical/reference source. Do not merge the legacy application wholesale: the primary repository contains substantially newer backend and UI code.
+Keep `UNIQUE-` as the sole master application source. Keep `UNIQUE-AND-AUTHORISED-DATA-` as a historical/reference source. Do not merge the legacy application wholesale: its backend, admin and agent pages are older.
 
-## Directly verified comparisons
-- Primary `server.js`: 181,071 characters; legacy `server.js`: 96,126 characters. Different revisions; primary is materially larger and is the master implementation.
-- Primary `admin-extras.js`: 14,951 characters; legacy: 8,759 characters. Primary contains the newer admin implementation.
-- `totp.js` is identical in both repositories (same Git blob SHA).
-- `public/play-games.html` in primary and root `play-games.html` in legacy are identical (same Git blob SHA). The Play Zone is already present in the primary app; copying it again would be redundant.
-- `public/agents.html` in primary and root `agents.html` in legacy are identical.
-- Primary `public/agent-dashboard.html` and `public/agent-store.html` differ from the older root-level legacy versions. Preserve the primary versions; use legacy only for feature reference.
-- Primary README documents the current 13-hour automatic-refund policy, supplier readiness gates, Paystack safeguards, customer privacy and known production blockers. Legacy README contains an obsolete 8-hour refund threshold and older integration assumptions. Do not copy legacy policy text into primary.
+## Legacy comparison findings
+- Primary `server.js`: 181,071 characters; legacy: 96,126 characters.
+- Primary `admin-extras.js`: 14,951 characters; legacy: 8,759 characters.
+- `totp.js` is identical in both repositories.
+- Primary `public/play-games.html` and legacy root `play-games.html` were identical at the comparison point; the Play Zone is already part of the primary application.
+- Primary and legacy `agents.html` were identical at the comparison point.
+- The primary agent dashboard/storefront differ from the older legacy versions. Preserve the primary versions.
+- Legacy documentation describes an obsolete 8-hour refund threshold. Current UADS policy is 13 hours; do not import the obsolete wording.
+
+## v1.4.9 release package comparison
+- The validated ZIP contains 113 files.
+- The primary integration branch contained 90 tracked files at comparison time.
+- Git blob SHA comparison identified 56 package paths that are absent or differ from the ZIP. Therefore, the full v1.4.9 source package has **not** yet been synchronized into GitHub.
+- The package itself was extracted and its full static suite was run under Node.js v22.16.0: **454 PASS, 0 FAIL**.
+- This is static/source-level verification. It is not a dependency-installed runtime/API test, browser end-to-end test, live OpenAI call, Paystack transaction/refund, supplier purchase, or production smoke test.
+
+## Render production check
+- The existing `UNIQUE-` Render service is on the Free plan, not the Starter plan declared in the package Blueprint.
+- No Render Postgres instance was found in the connected workspace.
+- The service currently has environment variable names including `OPENAI_API_KEY` and `OPENAI_MODEL`; values were not inspected.
+- The deployed service is still running the older main-branch commit, not v1.4.9.
+- SQLite on a Free web service without a persistent disk is not safe for durable customer orders, payments, accounts, settings and audit data.
+- Do not sync the Blueprint or upgrade to paid infrastructure without the authorised account holder's review and approval.
 
 ## Integration actions
-1. Preserve the primary repository's current application source.
-2. Treat legacy agent pages and older documentation as reference material only.
-3. Keep the identical Play Zone page in its current primary path; no duplicate file is needed.
-4. Do not replace primary server routes, admin portal, payment/refund code, or agent dashboard with legacy versions.
-5. Continue the v1.4.9 release-candidate work separately from production deployment.
-
-## Verification boundaries
-This is a repository-content comparison using GitHub file/blob metadata and source reads. It is not a browser end-to-end test, dependency-installed runtime test, production API test, payment test, supplier purchase, or Render deployment.
+1. Preserve the primary repository as the application master.
+2. Use legacy files only as references after compatibility checks.
+3. Do not duplicate the Play Zone.
+4. Do not overwrite newer primary server, admin, payment/refund or agent logic with legacy code.
+5. Keep release synchronization and production deployment as separate gates.
 
 ## Outstanding blockers
-- The primary repository branch still needs the complete v1.4.9 release source synchronized from the validated release package; this audit does not claim that synchronization is complete.
-- Full runtime tests require the declared dependencies to install successfully.
-- Production SQLite persistence is unsafe on the inspected Render Free service without durable storage or a supported external database.
-- Paystack, supplier and OpenAI live connections remain unverified until credentials are configured privately and authorised end-to-end tests are completed.
-- No deployment should occur until the persistence and integration gates are resolved.
+- Synchronize and review all 56 differing/missing v1.4.9 package paths on the integration branch.
+- Install dependencies and complete runtime/API and browser tests.
+- Resolve durable production database/storage architecture and complete backup/restore against the deployed data store.
+- Privately configure and end-to-end test Paystack, supplier and OpenAI integrations with authorised account-holder involvement.
+- Correct the Render Blueprint/service plan mismatch only after the account holder reviews any cost or infrastructure changes.
+- Do not deploy the release to the production service until these gates pass.
