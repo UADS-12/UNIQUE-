@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rsync -a /tmp/uads-v149/uads_work/ ./ --exclude='.git/' --exclude='.github/' --exclude='staging/'
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='staging/' /tmp/uads-v149/uads_work/ ./
           rm -f staging/UADS_2026-12-06_OPENAI_BLUEPRINT_CONFIG_v1.4.9.zip
           rmdir staging 2>/dev/null || true
 
