@@ -6,12 +6,12 @@ const report=fs.readFileSync('IMPLEMENTATION-REPORT.md','utf8');
 const audit=fs.readFileSync('UADS-FULL-AUDIT-REPORT.md','utf8');
 const log=fs.readFileSync('UPGRADE-LOG.md','utf8');
 const checks=[
- ['package version is 1.3.9',pkg.version==='1.3.9'],
+ ['package version is 1.4.19',pkg.version==='1.4.19'],
  ['lockfile version matches package',lock.version===pkg.version&&lock.packages[''].version===pkg.version],
- ['README identifies v1.3.9',readme.includes('v1.3.9')],
- ['implementation report identifies v1.3.9',report.includes('(v1.3.9)')],
+ ['README current package identifies v1.4.19',/\\*\\*Current package:\\*\\* v1\\.4\\.19/.test(readme)],
+ ['implementation report identifies v1.4.19',report.includes('(v1.4.19)')],
  ['full audit is included',audit.includes('UADS Full Project Audit')],
- ['upgrade log records v1.3.9',log.includes('v1.3.9 — administrator API route-guard regression coverage')],
+ ['upgrade log records v1.4.19',log.startsWith('## v1.4.19 — source release and documentation alignment')],
  ['13-hour refund policy is explicit',readme.includes('13-hour')&&audit.includes('13-hour')],
  ['release does not claim production deployment',audit.includes('NOT CLEARED')&&audit.includes('not verified')]
 ];
