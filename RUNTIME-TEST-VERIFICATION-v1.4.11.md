@@ -1,23 +1,29 @@
 # UADS v1.4.11 Runtime Verification Record
 
 Date: 2026-12-07  
-Reference baseline: `UADS_2026-12-06_WEBHOOK_TEST_HARDENING_v1.4.11.zip`  
-Source commit: `124a7ab1ad13dc736ea58e3d55bb4b58f40b8c61`
+Reference ZIP: `UADS_2026-12-06_WEBHOOK_TEST_HARDENING_v1.4.11.zip`  
+Reference GitHub main commit: `124a7ab1ad13dc736ea58e3d55bb4b58f40b8c61`
 
-## Local verification
+## Exact ZIP: local verification
 
-- Full `npm run test:static`: PASSED (command completed with exit code 0).
+- Full `npm run test:static`: PASSED (command completed with exit code 0) against the extracted v1.4.11 ZIP.
 - SQLite schema/migration smoke test: PASSED.
 - Delivery-dispute SQL test: PASSED.
 - SQLite backup integrity test: PASSED.
 - Isolated backup/restore drill: PASSED.
-- Admin security, receipt/profit, and guest-checkout HTTP integration tests: BLOCKED because the local environment could not install locked npm dependencies. The npm registry lookup returned DNS error `EAI_AGAIN`; Express and bcryptjs were therefore unavailable locally.
-- No tests were reported as passing when they did not execute.
+- Admin security, receipt/profit, and guest-checkout HTTP integration tests: BLOCKED locally because the npm registry lookup returned DNS error `EAI_AGAIN`; Express and bcryptjs could not be installed.
+- The exact v1.4.11 ZIP has not yet completed the full runtime suite.
+
+## GitHub Actions: repository verification (separate source)
+
+- GitHub Actions run: https://github.com/UADS-12/UNIQUE-/actions/runs/47726550409
+- Result: PASSED. Locked dependency installation, static/webhook tests, and SQLite/runtime tests all completed successfully.
+- Important scope distinction: that workflow checked out GitHub `main` at commit `124a7ab1`. Its root `package.json` reports version `1.3.9`, while the saved ZIP's root `package.json` reports `1.4.11`. Therefore this successful CI run verifies the repository commit, not the exact v1.4.11 ZIP.
 
 ## Deployment and integration boundaries
 
 - Reference Render service remains on the Free plan.
-- No production code deployment is performed by this documentation-only verification branch.
+- This PR is documentation-only and is not merged; it does not deploy to Render.
 - No DataPlug purchase or supplier-wallet spend was made.
 - Automatic supplier delivery remains disabled.
 - No exposed webhook secret is reused.
@@ -26,4 +32,4 @@ Source commit: `124a7ab1ad13dc736ea58e3d55bb4b58f40b8c61`
 
 ## Next verification
 
-The repository's GitHub Actions workflow runs `npm ci`, `npm run test:static`, and `npm run test:sqlite` on pull requests to `main`. This PR is intended to run those checks on GitHub-hosted infrastructure with normal package-registry access. Update this record only after the workflow reports its actual result.
+Reconcile the source/version difference and run the full locked-dependency runtime suite against the exact v1.4.11 ZIP before treating that ZIP as fully verified. Do not merge this documentation PR or deploy the ZIP until the source relationship is understood and the user confirms the next deployment step.
