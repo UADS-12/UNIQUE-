@@ -8,7 +8,7 @@ const log=fs.readFileSync('UPGRADE-LOG.md','utf8');
 const checks=[
  ['package version is 1.4.19',pkg.version==='1.4.19'],
  ['lockfile version matches package',lock.version===pkg.version&&lock.packages[''].version===pkg.version],
- ['README current package identifies v1.4.19',/\\*\\*Current package:\\*\\* v1\\.4\\.19/.test(readme)],
+ ['README current package identifies v1.4.19',readme.includes('**Current package:** v1.4.19')],
  ['implementation report identifies v1.4.19',report.includes('(v1.4.19)')],
  ['full audit is included',audit.includes('UADS Full Project Audit')],
  ['upgrade log records v1.4.19',log.startsWith('## v1.4.19 — source release and documentation alignment')],
