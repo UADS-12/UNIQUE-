@@ -1,3 +1,7 @@
+## UADS Implementation Report — 7 December 2026 (v1.4.19)
+
+The source on branch `uads-v1.4.19-upload` is package version 1.4.19. The package manifest and lockfile both declare 1.4.19. The GitHub Actions static test previously failed because the release-documentation regression test still expected v1.3.9; this was a stale test expectation, not a dependency-installation failure. This report does not claim a production deployment or full runtime verification.
+
 ## v1.4.0 portal usability and competitor benchmark — 6 December 2026
 
 ### Implemented in source
