@@ -1,3 +1,11 @@
+## v1.4.19 — source release and documentation alignment (7 December 2026)
+
+- Prepared the consolidated v1.4.19 source release on `uads-v1.4.19-upload`.
+- Includes the eight growth-feature release increment, including location-focused MTN landing pages, a public service-status page and customer delivery timeline.
+- Package manifest and lockfile both declare version 1.4.19.
+- Corrected release-documentation regression coverage so it checks the current package version rather than stale v1.3.9 labels.
+- This entry records source preparation and documentation alignment only. It does not claim the release has been merged, deployed to Render, or passed full runtime/production testing.
+
 ## v1.3.9 — administrator API route-guard regression coverage (5 December 2026)
 
 - Added `admin-route-guard-test.js` to enumerate administrator API route declarations and assert that all endpoints except the rate-limited login route use `auth('admin')` or the shared authenticated middleware `A`.

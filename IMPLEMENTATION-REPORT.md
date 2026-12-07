@@ -1,3 +1,58 @@
+## UADS Implementation Report — 7 December 2026 (v1.4.19)
+
+The source on branch `uads-v1.4.19-upload` is package version 1.4.19. The package manifest and lockfile both declare 1.4.19. The GitHub Actions static test previously failed because the release-documentation regression test still expected v1.3.9; this was a stale test expectation, not a dependency-installation failure. This report does not claim a production deployment or full runtime verification.
+
+## v1.4.0 portal usability and competitor benchmark — 6 December 2026
+
+### Implemented in source
+- Replaced the flat administrator navigation strip with three expandable groups: Business & Platform Management; Orders & Financial Management; Support, Security & System Management. All 22 existing admin section links are retained.
+- Added three expandable agent portal groups: My Storefront & Products; Sales & Earnings; Customers & Support. Navigation destinations point to real dashboard sections. The customer-help panel does not expose private customer records and links to the existing UADS Help Centre.
+- Reintroduced a restrained pink accent alongside green and orange across the account/admin, agent dashboard, agent storefront and homepage design. Updated dark-theme surfaces to stay aligned with the green theme.
+- Decorated homepage and agent storefront bundle cards with consistent borders, network labels, price hierarchy and mobile-friendly actions.
+- Added `COMPETITOR-BENCHMARK-2026-12-06.md`, covering public feature claims from 11 Ghanaian data/service platforms and mapping them to UADS priorities and gaps.
+- Added portal-navigation regression tests and updated theme/agent portal tests for the approved green/orange/pink palette.
+
+### Real examples in the source
+- `public/app.html`: administrator nav now contains exactly three `<details>` groups and retains all 22 section destinations.
+- `public/agent-dashboard.html`: three grouped navigation panels jump to storefront, sales, earnings, price management and help content.
+- `public/index.html`: bundle cards use the `bundle-card` and `network-chip` styles.
+- `public/agent-store.html`: storefront cards use `bundle-network` and `bundle-price` styles.
+
+### Verification
+- Inline JavaScript syntax compilation for all four edited HTML pages: passed.
+- Portal navigation static regression: 7/7 passed.
+- Theme regression: 9/9 expected after update (see full test output).
+- Agent portal regression: updated checks for palette and grouped navigation.
+- Full static suite must be rerun and the exact final count recorded before release packaging.
+- Full `npm test` is still blocked because `express` is unavailable in the isolated environment; the attempted dependency install did not complete. Do not interpret this as a code test pass.
+
+### Explicit limitations and open defects
+- Official MTN, Telecel and AT logo files are not yet included. Cards are decorated but still use text network labels; authentic logos require verified source files and usage checks.
+- Agent storefront ordering is currently MTN-only. The server rejects agent Telecel/AT orders and the agent price table is keyed only by agent and bundle size. Supporting all networks requires a migration to network-aware agent price records, corresponding admin/agent UI changes, and order/earnings regression tests. It is not safe to claim complete agent multi-network support yet.
+- Competitor benchmark records public claims, not independent end-to-end testing of competitor services.
+- No live Paystack, DATAPLUG or OpenAI credentials were used. No external provider was connected or live-tested.
+- No Render deployment, production browser test, real payment, data delivery or refund was performed.
+
+## UADS Implementation Report — 6 December 2026 (v1.4.5)
+
+## 6 December 2026 — v1.4.5 OpenAI API connection verification controls
+- Updated the OpenAI Chat Completions request from deprecated `max_tokens` to `max_completion_tokens`.
+- Added provider token-usage extraction for requests that return usage details.
+- Added an admin-authenticated, rate-limited live API test endpoint and an explicit confirmation button warning that the request may use API credits.
+- Changed AI status wording so a configured key is not represented as a successful live connection.
+- Added customer/admin notices explaining what text is sent to OpenAI and warning against entering private/customer details.
+- OpenAI mock tests passed (7/7); integration static checks passed (13/13). These do not prove a real API key, billing availability or production connection.
+- OpenAI's current API reference still documents Chat Completions, recommends Responses for new projects, and marks `max_tokens` deprecated in favour of `max_completion_tokens`.
+- No real API request was made; no key or billing status was available to test.
+
+## 6 December 2026 — v1.4.4 supplier documentation conformance review
+- Reconciled the supplier status with the owner-supplied `justbuy-api-docs-all.txt` Library document and prior owner acceptance of JUSTBUY/DATAPLUG. The supplied Cheap Data API manual explicitly documents `https://api.dataplug.store/functions/v1`, Bearer authentication, package/balance/purchase/order tracking endpoints and signed webhooks.
+- Corrected the admin portal, API status payload, README and supplier report: API documentation is supplied and reviewed; supplier account, credentials, wallet, webhook and live delivery remain unconnected/unverified.
+- Kept `DATAPLUG_API_CONTRACT_VERIFIED=false` by default as an owner acknowledgement gate, not a claim of live verification. Automatic supplier delivery remains separately disabled.
+- Added `supplier-contract-doc-conformance-test.js` to check documented API host, endpoints, authentication, HMAC handling, DPK separation and truthful admin status labels.
+- The separate public `datapluggh.com` storefront and its logo assets are not assumed to belong to the API operator.
+- No live supplier API request, wallet check, webhook registration or purchase was made.
+
 ## v1.3.9 administrator API route-guard coverage — 5 December 2026
 
 - Added `admin-route-guard-test.js`, which inspects all administrator API route declarations in `server.js` and verifies that each uses the authenticated administrator middleware, except the dedicated rate-limited login endpoint.
@@ -545,3 +600,105 @@ Open the private admin portal, go to **Agents**, find the agent, and select **Vi
 ## v1.3.8 update — 5 December 2026
 
 A fail-closed administrator role gate now restricts the current administrator API to the existing `owner` role. This prevents any future or manually created non-owner role from receiving full administrator access by default. This is containment only; full least-privilege roles are not implemented. Static test added. Runtime authorization test could not run because Express is unavailable in the build environment.
+
+
+## v1.4.1 — multi-network agent storefront pricing (6 December 2026)
+
+### Implemented in source
+- Added `agent_network_bundle_prices`, keyed by agent and exact `network_bundles.id`, with foreign keys and cascade cleanup. Existing MTN pricing remains in `agent_bundle_prices` and is not rewritten.
+- Agent dashboard API now returns Telecel/AT bundle prices separately from MTN prices.
+- Agent price editor supports exact additional-network bundle IDs, UADS minimum-price checks, and hide/show controls.
+- Public agent storefront includes additional-network bundles only when supplier credentials and network enablement are configured.
+- Agent order creation now resolves non-MTN agent prices against the exact selected network bundle; it keeps existing supplier configuration, bundle mapping and payment verification gates.
+- Agent margin remains selling price minus UADS base price and is recorded on order creation; existing delivered-only earnings rules remain in place.
+
+### Verification
+- `agent-network-pricing-test.js`: schema, agent override, base-price fallback, hide state, foreign-key rejection and cascade cleanup passed. Static API/storefront/dashboard integration assertions passed.
+- `node --check server.js`, `public/agent-store.html` inline script and `public/agent-dashboard.html` inline script passed.
+- Full static suite is rerun for this release; see `PREDEPLOYMENT-TEST-REPORT.md`.
+- Express-dependent runtime tests remain blocked in this environment if the declared `express` dependency cannot be installed. No live supplier purchase, payment, or Render deployment is claimed.
+
+
+## v1.4.2 — network logo references and expanded research (6 December 2026)
+
+### Implemented in source
+- Added actual MTN, Telecel and AT network logo image references to the homepage and public agent storefront bundle cards. The source files are hosted on DataPlug's public website (`/img/mtn.png`, `/img/tel.png`, `/img/at.png`); they are not claimed to be operator-issued brand-media assets.
+- Logo images have accessible alt labels, lazy loading, async decoding and an image-failure fallback that keeps the network name visible.
+- Expanded competitor research with DataPlug's public customer purchase/tracking interface and public API capability references for DataConnectGH and FameTech.
+- Added network-operator research notes on Telecel self-service and AT bundle eligibility/validity disclosures.
+
+### Verification and limits
+- `network-logo-assets-test.js` passed for all three network image references on both public card surfaces.
+- Inline JavaScript syntax checks passed for homepage and agent storefront.
+- The logo URLs were opened as image resources during research; the project uses remote URLs and does not bundle local copies. If the host changes, images may fail while the network label remains visible.
+- Obtain operator brand guidance/permission before broader commercial rollout. No operator endorsement or partnership is implied.
+
+
+## 6 December 2026 — v1.4.3 supplier contract safety gate
+
+- Added `DATAPLUG_API_CONTRACT_VERIFIED`, default false in `.env.example` and `render.yaml`.
+- Supplier adapter configuration is now considered connected only when both a private API key and the explicit contract-verification flag are present. Automatic delivery is also forced off unless both are present.
+- Admin supplier status distinguishes credentials present from a verified API contract and explains the unresolved host/domain relationship.
+- Deployment preflight blocks automatic delivery if the key or contract-verification flag is missing.
+- Added regression checks for default-deny behaviour and updated the supplier bridge tests.
+- This is a safety gate, not proof of provider identity or a working supplier connection. No supplier API request or purchase was made.
+
+
+## Administrator-initiated refunds (v1.4.6)
+
+An owner administrator can initiate a full refund immediately from any verified paid order in the Orders section, without waiting for the automatic 13-hour eligibility threshold. The action requires a reason and a second confirmation, submits the exact full order amount to the original Paystack transaction, records a stable refund reference before the provider call, blocks duplicate refund records, notifies the customer, and keeps the status Processing until Paystack confirms completion. If the provider response is uncertain, the same reference must be reconciled; do not submit a second refund. This feature requires a working Paystack connection and does not establish that credentials, billing, or production payout are configured.
+
+
+## v1.4.6 — Administrator-initiated full refunds
+
+Owner administrators can issue a full refund immediately for any verified paid order, without waiting for the automatic 13-hour threshold. The action requires a reason and confirmation, submits the exact amount to the original Paystack transaction, prevents duplicate refunds, notifies the customer, and waits for provider confirmation before Completed. Full refunds only; live Paystack operation and production deployment remain unverified.
+
+
+
+## v1.4.9 — OpenAI deployment configuration
+
+Added `OPENAI_API_KEY` as a private, unsynchronised Render Blueprint environment variable and set `OPENAI_MODEL` to the same safe default used in `.env.example` (`gpt-4o-mini`). Added a regression test to prevent the Blueprint and environment example from drifting apart. This prepares configuration only: it does not supply a key, connect to the OpenAI API, verify billing, or prove a live AI request.
+
+## v1.4.8 — Feature visual presentation
+
+Added a separate visual layer for existing customer, agent, administrator, reporting, refund, support, security, backup, monitoring and Play Zone areas. This is a presentation-only change; it does not activate or verify integrations or business workflows. See `FEATURE-VISUAL-RELEASE-v1.4.8.md`.
+
+## v1.4.14 — Encrypted off-site backup foundation (2026-12-07)
+- Added AES-256-GCM encryption for SQLite backup bytes before transmission to Google Drive.
+- Added OAuth refresh, multipart Drive upload, download-after-upload, authenticated decryption and SHA-256 comparison.
+- Added admin-authenticated manual upload, status endpoint that exposes configuration booleans only, and rate-limited bearer-token scheduled trigger for an external daily scheduler.
+- Added administrator backup UI, environment placeholders, and key-recovery / scheduler documentation.
+- Off-site cryptographic/provider mock and static route/configuration/UI tests passed. Full static regression suite passed.
+- SQLite schema, dispute, local backup integrity and isolated restore tests passed. Express-dependent admin-security, receipt/profit and guest-checkout runtime tests remain blocked because Express is not installed in this workspace.
+- No live Google Drive credentials, external scheduler, production backup or production restore drill. Not deployed.
+
+
+## v1.4.15 — public static compression
+
+Added `static-compression.js` using Node.js built-in zlib. Eligible public text assets negotiate Brotli or gzip; `Vary: Accept-Encoding` is preserved and compressed length is set. Existing short public cache revalidation remains. Private/API/app-shell, range, HEAD, already-encoded, non-text, sub-1 KiB and over-1 MiB responses are excluded. Dedicated tests pass 18/18. Full static regression suite passes. SQLite schema/dispute/backup smoke/isolated restore checks pass; Express-dependent HTTP runtime tests remain blocked because Express is not installed in this isolated workspace. No browser transfer-size/slow-network/Render validation; not deployed.
+
+
+## v1.4.16 — first-run setup checklist and CSV catalogue import
+
+- **Built:** owner-authenticated `/api/admin/setup-checklist` reports recorded setup progress for catalogue pricing, support contact, public policy links, Paystack test-mode configuration, local/off-site backup and restore evidence, and delivery/supplier readiness. The checklist explicitly distinguishes configured credentials from real sandbox/payment/webhook testing and keeps delivery readiness pending until independently verified.
+- **Built:** administrator UI includes the setup progress panel, CSV template download, file selection, preview and explicit confirmation.
+- **Built:** CSV importer supports MTN, TELECEL and AT; requires `network,gb,price,active`; accepts optional `code,description`; limits input to 8 KB and 100 data rows; validates headers, duplicate rows, network, GB range, positive GHS price and required non-MTN bundle codes.
+- **Built:** preview makes no database changes. Import requires the SHA-256 of the exact previewed CSV, uses an immediate SQLite transaction, and rolls back all catalogue changes if any row fails. It does not change agent-specific prices. MTN stock/price alert notifications are preserved.
+- **Tested:** CSV parser/validation 10/10; SQLite transaction/upsert/rollback tests 4/4; setup/API/UI static checks 13/13; JavaScript syntax checks passed.
+- **Not tested:** authenticated Express HTTP runtime, browser file picker and visual UI, live SQLite production database behavior, customer notification delivery and Render runtime. The isolated workspace lacks installed Express dependencies for server-level runtime tests.
+- **Not connected / not deployed:** no payment or supplier integration changed; GitHub and Render remain unchanged.
+- **Safety:** CSV imports change customer-facing prices. The admin must review the preview and confirm. No credentials, customer records or production data are included in the package.
+
+
+## v1.4.17 — Mobile Money-first checkout guidance
+
+- **Built:** the customer order flow now displays a Mobile Money recommendation and tells the customer to select Mobile Money on the Paystack hosted page if that option is available for the transaction. Existing Paystack initialization and payment verification remain in place; no `channels` restriction is sent because actual merchant eligibility has not been confirmed.
+- **Built:** UADS does not ask for or receive Mobile Money PINs or OTPs. The customer is warned not to pay again if charged while order status remains pending.
+- **Built:** hosted payment navigation requires HTTPS and a Paystack hostname/subdomain.
+- **Tested:** focused static safety checks 12/12 passed.
+- **Not tested:** authenticated Express/browser runtime, live Paystack Mobile Money availability, sandbox transaction, signed webhook end-to-end and production logs.
+- **Not deployed:** GitHub and Render unchanged.
+
+
+## v1.4.19 implementation update
+Eight business-growth features have been added to source. Details and precise verification boundaries are recorded in `UADS-MASTER-IDEA-AND-REQUIREMENTS-REGISTER.md`, `UADS-COMPLETION-REGISTER.md` and `UADS-v1.4.19-EIGHT-GROWTH-FEATURES-REPORT-2026-12-07.md`. Static checks pass; authenticated runtime, database migration, browser and deployment verification remain outstanding.

@@ -70,3 +70,15 @@ Automatic delivery is gated by the server environment variable `UADS_SUPPLIER_AU
 - No tools or operational actions are available to the model. It cannot approve refunds, alter prices, verify payments, mark delivery, or trigger supplier orders. Conversations are not persisted by this integration.
 - Health/configuration endpoints are authenticated. If no key is configured, the UI explains the missing server setting and requests fail closed with HTTP 503.
 - Set usage/budget limits in the OpenAI Platform project and monitor usage. API usage is billed separately from ChatGPT.
+
+
+## 5. OpenAI assistant integration — 6 December 2026 review
+
+- UADS uses the supported `POST https://api.openai.com/v1/chat/completions` endpoint with a server-side Bearer API key. OpenAI's current API reference still documents Chat Completions, while recommending the Responses API for new projects. The existing integration is not the retired Assistants API.
+- Updated the token cap from deprecated `max_tokens` to `max_completion_tokens`.
+- Customer messages are sent to OpenAI for response generation; UADS does not attach customer account/order records. The customer UI now tells users not to enter names, phone numbers, passwords, OTPs, payment PINs or other private details.
+- Administrator questions and aggregate metrics are sent to OpenAI. Aggregate metrics exclude customer identifiers; administrators are warned not to include personal customer details in free text.
+- Added a rate-limited, admin-only live API connection test. It sends one fixed short prompt, checks the expected response, and displays model/token usage where returned. The button requires explicit confirmation because it may use API credits.
+- API-key presence is no longer described as a successful connection. The status panel says the live connection has not yet been tested.
+- No tools or operational actions are exposed to the model. It cannot approve refunds, alter prices, verify payments, mark delivery, or trigger supplier orders. Human review is required for AI output.
+- Keep `OPENAI_API_KEY` only in the private hosting environment. Configure usage/spend limits in the OpenAI Platform and monitor API usage; API usage is billed separately from ChatGPT.
