@@ -12,7 +12,7 @@ const checks=[
  ['implementation report identifies v1.4.19',report.includes('(v1.4.19)')],
  ['full audit is included',audit.includes('UADS Full Project Audit')],
  ['upgrade log records v1.4.19',log.startsWith('## v1.4.19 — source release and documentation alignment')],
- ['13-hour refund policy is explicit',readme.includes('13-hour')&&audit.includes('13-hour')],
+ ['13-hour refund policy is explicit',/after 13 hours/.test(readme)&&/13-hour automatic refund policy/.test(audit)],
  ['release does not claim production deployment',audit.includes('NOT CLEARED')&&audit.includes('not verified')]
 ];
 for(const [name,ok] of checks)console.log(`${ok?'PASS':'FAIL'} ${name}`);
