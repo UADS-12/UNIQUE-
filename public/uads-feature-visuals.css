@@ -1,0 +1,72 @@
+/* UADS Feature Visual System v1.4.8 — visual-only presentation layer */
+:root {
+  --uads-feature-green:#087443;
+  --uads-feature-orange:#f28c28;
+  --uads-feature-pink:#d9468b;
+  --uads-feature-line:rgba(8,116,67,.16);
+  --uads-feature-shadow:0 12px 30px rgba(6,77,49,.09);
+}
+/* Public customer journey */
+.hero,.hero-card { position:relative; isolation:isolate; }
+.hero::after { content:""; position:absolute; z-index:-1; inset:8% 2%; border-radius:32px; background:linear-gradient(115deg,rgba(8,116,67,.08),rgba(242,140,40,.10),rgba(217,70,139,.08)); filter:blur(20px); }
+#bundles .section-head h2::before { content:"📶  "; }
+#recent-purchases .section-head h2::before { content:"🚀  "; }
+#delivery-performance h2::before { content:"📊  "; }
+#track .section-head h2::before { content:"📍  "; }
+#promotions .section-head h2::before { content:"🎁  "; }
+#customer-reviews .section-head h2::before { content:"⭐  "; }
+#announcements .section-head h2::before { content:"📢  "; }
+#bundles,#recent-purchases,#delivery-performance,#track,#promotions,#customer-reviews,#announcements { position:relative; }
+#bundles .card,#recent-purchases .card,#delivery-performance .card,#track .card,#promotions .card,#customer-reviews .card { border:1px solid var(--uads-feature-line); box-shadow:var(--uads-feature-shadow); }
+/* Customer, agent and administrator feature panels */
+#pane > .box,.admin-section > .box,.admin-section > .grid > .metric,
+.admin-section .admin-row,.customer-record,.admin-order,
+.agent-dashboard .box,.agent-dashboard .metric,.agent-store .box {
+  border:1px solid var(--uads-feature-line);
+  box-shadow:var(--uads-feature-shadow);
+  background-image:linear-gradient(145deg,rgba(255,255,255,.78),rgba(8,116,67,.025));
+}
+#admin-summary h2::before { content:"📈  "; }
+#admin-growth h2::before { content:"🌱  "; }
+#admin-analytics h2::before { content:"📊  "; }
+#admin-reselling h2::before { content:"🤝  "; }
+#admin-suppliers h2::before { content:"🔗  "; }
+#admin-agents h2::before { content:"🧑‍💼  "; }
+#admin-prices h2::before { content:"🏷️  "; }
+#admin-orders h2::before { content:"🧾  "; }
+#admin-customers h2::before { content:"👥  "; }
+#admin-payments h2::before { content:"💳  "; }
+#admin-disputes h2::before { content:"⚖️  "; }
+#admin-refunds h2::before,#admin-auto-refunds h2::before { content:"↩️  "; }
+#admin-support h2::before { content:"🎧  "; }
+#admin-ai h2::before { content:"✨  "; }
+#admin-announce h2::before { content:"📣  "; }
+#admin-settings h2::before { content:"⚙️  "; }
+#admin-backups h2::before { content:"🗄️  "; }
+#admin-health h2::before { content:"🩺  "; }
+#admin-finance h2::before { content:"💰  "; }
+.admin-section { padding:clamp(12px,2vw,22px); margin:16px 0; border:1px solid rgba(8,116,67,.12); border-radius:22px; background:linear-gradient(135deg,rgba(8,116,67,.035),rgba(242,140,40,.035),rgba(217,70,139,.025)); }
+.admin-section > h2 { display:flex; align-items:center; gap:8px; }
+.admin-section .metric { min-height:82px; display:flex; flex-direction:column; justify-content:center; }
+.admin-section .metric strong { font-size:1.18rem; }
+/* Agent portal and storefront */
+.agent-dashboard h1::before,.agent-store h1::before { content:"🛍️  "; }
+.agent-dashboard h2::before { content:"✦  "; color:var(--uads-feature-orange); }
+.agent-dashboard .metric { border-left:4px solid var(--uads-feature-green); }
+.agent-store .bundle,.agent-store .box { border-top:3px solid var(--uads-feature-orange); }
+/* Games and learning */
+#games,.games-grid,.game-grid { gap:16px; }
+.game-card,.play-game-card,.game { border:1px solid rgba(217,70,139,.20); box-shadow:0 12px 28px rgba(112,43,112,.09); }
+.game-card:hover,.play-game-card:hover { transform:translateY(-3px); }
+/* Strong visual distinction for the three UADS roles */
+.portal-nav a,.nav-links a { border-radius:12px; transition:background .18s ease,transform .18s ease; }
+.portal-nav a:hover,.nav-links a:hover { background:rgba(8,116,67,.08); transform:translateY(-1px); }
+/* Keep motion and small-screen layouts accessible */
+@media (max-width:640px) {
+  .admin-section { padding:12px; border-radius:16px; }
+  .admin-section .metric { min-height:70px; }
+  #pane > .box,.admin-section > .box { border-radius:14px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .game-card:hover,.play-game-card:hover,.portal-nav a:hover,.nav-links a:hover { transform:none; }
+}
