@@ -2,7 +2,7 @@
 
 This is the consolidated UADS development project.
 
-**Current package:** v1.3.9 — v1.3.6 delivery-lifecycle safeguards plus a complete baseline comparison, audit register, corrected release documentation and a documentation-consistency regression test. The code baseline remains the supplied v1.3.6, including the 13-hour automatic-refund workflow and delivery/refund conflict locks; no new production integrations are claimed. v1.3.9 adds automated coverage that all administrator API route declarations are behind the authenticated administrator middleware (except the rate-limited login route). This does not yet provide role-specific least-privilege permissions. See `UPGRADE-LOG.md` and `UADS-FULL-AUDIT-REPORT.md`.
+**Current package:** v1.4.19 — eight growth features and release updates. This is the source version on the upload branch; it is not yet a verified production deployment. See `UPGRADE-LOG.md`, `IMPLEMENTATION-REPORT.md` and `UADS-COMPLETION-REGISTER.md` for implementation details, test evidence and remaining launch gates.
 
 ## Project structure
 - `server.js` — Express + SQLite backend and API routes
