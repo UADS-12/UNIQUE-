@@ -16,5 +16,7 @@ for(const [name,fn] of [
  ['agent storefront links to agent login',()=>assert(store.includes('href="/agent-dashboard"'))],
  ['agent storefront lets customers buy without an account and still supports login',()=>assert(store.includes('guestBuy')&&store.includes('/guest/start')&&store.includes('customerLogin'))],
  ['agent directory links to storefronts',()=>assert(shops.includes('href="/agent/${encodeURIComponent'))],
- ['agent pages use green/orange palette without legacy pink',()=>{for(const x of [dash,store,shops]){assert(!x.toLowerCase().includes('#e83e8c'));assert(x.includes('#16834A')||x.includes('var(--green)'));}}],
+ ['agent pages use the approved green/orange/pink palette',()=>{for(const x of [dash,store]){assert(x.includes('--green:#16834A'));assert(x.includes('--orange:#F28C28'));assert(x.includes('--pink:#D9468B'));}}],
+ ['agent dashboard has the nine requested primary navigation destinations',()=>{const nav=dash.match(/<nav class="portal-nav"[\s\S]*?<\/nav>/)?.[0]||'';for(const h of ['Overview','My Sales','Customers','Earnings','Withdrawals','Storefront','Messages','Learning','Statements'])assert(nav.includes('>'+h+'</a>'));assert(nav.includes('<summary>More</summary>'));}],
+ ['agent dashboard links to customer help without exposing private records',()=>{assert(dash.includes('Customer account records remain protected'));assert(dash.includes('href="/faq.html"'));}],
 ]){try{fn();console.log('PASS '+name)}catch(e){console.error('FAIL '+name+': '+e.message);process.exitCode=1}}

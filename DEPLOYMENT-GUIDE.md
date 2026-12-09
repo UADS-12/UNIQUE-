@@ -1,3 +1,9 @@
+# Legacy Reference Render Deployment Notes
+
+> This document describes the earlier reference Render setup only. It is **not** the guide for creating the separate official UADS deployment. For an independent import, use `PORTABLE-DEPLOYMENT-KIT.md` and `ENVIRONMENT-VARIABLES.md`. Do not copy the reference service's repository, URL, environment or credentials into the official project.
+
+> The `.env.example` file is a reference template; this application does not automatically load `.env`. Set variables in the hosting provider's private environment settings or export them in the local shell.
+
 # UADS Deployment Guide — Render
 
 ## Before deployment

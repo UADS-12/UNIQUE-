@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('fs');
+const html=fs.readFileSync('public/index.html','utf8');
+const css=fs.readFileSync('public/uads-feature-visuals.css','utf8');
+const pkg=require('./package.json');
+let pass=0,fail=0;
+function check(ok,label){if(ok){pass++;console.log('PASS',label)}else{fail++;console.error('FAIL',label)}}
+check(html.includes('class="uads-bottom-nav"')&&['Buy Data','Track','Account','Agent','Help','More'].every(x=>html.includes('>'+x+'</b>')),'customer quick navigation includes the five role destinations plus More');
+check((html.match(/<nav class="links customer-primary-nav"[\s\S]*?<\/nav>/)||[''])[0].includes('aria-label="Customer navigation"')&&['Home','Buy Data','Track','Account','News','Help'].every(x=>(html.match(/<nav class="links customer-primary-nav"[\s\S]*?<\/nav>/)||[''])[0].includes('>'+x+'</a>')),'homepage primary customer navigation has the six required destinations');
+const account=fs.readFileSync('public/app.html','utf8');
+check(account.includes('<nav class="customer-nav" aria-label="Customer navigation">')&&['Home','Buy Data','Track','Account','News','Help'].every(x=>account.includes('>'+x+'</a>')),'customer account area keeps the same six role-specific navigation destinations');
+check(html.includes('id="moreNavPanel"')&&['Special offers','Recent deliveries','Delivery performance','Customer reviews','Announcements','Daily Word of God','Play Games','Data tips and guides','Help and FAQs','Service status','Delivery guide','MTN data in Accra','MTN data in Kumasi','Customer account','Agent Login','Become an Agent'].every(x=>html.includes(x)),'More menu exposes the main existing customer information destinations');
+check(!html.includes('href="/agents"')&&!html.includes('Browse active UADS agents'),'homepage does not expose public agent directory entry points');
+check(html.includes('href="/agent-dashboard"')&&html.includes('href="/agent-dashboard#apply"'),'homepage keeps Agent Login and Become an Agent entry points');
+check(html.includes('id="easy-guide"')&&['Choose your network','Choose your data','Enter your phone number','Check the order','Pay','Track your order'].every(x=>html.includes(x)),'plain-language ordering guide covers six basic customer steps');
+check(html.includes('id="listenGuide"')&&html.includes('SpeechSynthesisUtterance')&&html.includes('Audio instructions depend on your device'),'optional spoken guide has browser support and a written fallback');
+check(html.includes('network-${String(p.network')&&html.includes('Buy now')&&html.includes('Validity and recipient restrictions: shown at checkout when confirmed'),'bundle cards show network-specific design, prominent size/price and no invented validity');
+check(html.includes('id="dailyWordPopup"')&&html.includes('dailyWordOfGod')&&html.includes('dailyLink.addEventListener'),'daily word pop-up from v1.4.20 remains present and can be reopened from More');
+check(css.includes('.uads-bottom-nav')&&css.includes('.more-nav-panel')&&css.includes(':focus-visible')&&css.includes('prefers-reduced-motion'),'navigation and accessibility styles include keyboard focus and reduced-motion handling');
+check(pkg.version==='1.4.42'&&pkg.scripts['test:static'].includes('homepage-navigation-accessibility-test.js'),'version and static test suite are updated');
+console.log(`Homepage navigation/accessibility checks: ${pass} PASS, ${fail} FAIL`);
+process.exitCode=fail?1:0;

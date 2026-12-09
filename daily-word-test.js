@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');const {DatabaseSync}=require('node:sqlite');
+const source=fs.readFileSync('server.js','utf8'),m=source.match(/db\.exec\(`(CREATE TABLE IF NOT EXISTS daily_words[\s\S]*?)`\);/);assert.ok(m,'Daily Word table schema exists');
+const db=new DatabaseSync(':memory:');db.exec(m[1]);const at=new Date().toISOString();
+const add=db.prepare("INSERT INTO daily_words(date_key,reference,version,verse_text,encouragement,active,created_by,created_at,updated_at) VALUES(?,?,?,?,?,1,'admin',?,?)");
+add.run('2026-12-08','Philippians 4:13','NIV','Christ gives me strength.','Keep going with courage.',at,at);
+assert.equal(db.prepare('SELECT COUNT(*) n FROM daily_words WHERE date_key=? AND active=1').get('2026-12-08').n,1);
+assert.equal(db.prepare('SELECT reference FROM daily_words WHERE date_key=? AND active=1').get('2026-12-09'),undefined);
+assert.throws(()=>add.run('2026-12-08','Psalm 23:1','NIV','','A fresh message.',at,at),'only one entry is allowed per date');
+db.prepare('UPDATE daily_words SET active=0 WHERE date_key=?').run('2026-12-08');assert.equal(db.prepare('SELECT COUNT(*) n FROM daily_words WHERE date_key=? AND active=1').get('2026-12-08').n,0);
+assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);db.close();console.log('Daily Word SQLite schedule, uniqueness, publication state and integrity tests: passed.');

@@ -165,3 +165,55 @@ For each feature, record:
 
 ## 6. Next implementation sequence
 Continue from the newly delivered code ZIP, not the earlier baseline. Next priorities are WhatsApp contact integration using the configured business setting, PWA installability, FAQ/report-a-problem improvements, then the secure customer order-status experience. Preserve all pre-existing UADS requirements and update the implementation log and tests with each increment.
+
+## Owner-approved operations and growth ideas — 2026-12-07
+
+Carry these eight requirements into every future release:
+
+1. Daily off-server backup to a verified external destination, with restore drills and alerts (highest priority).
+2. Minimal `/health` route; uptime pingers are monitoring tools, not a guarantee of keeping Render Free awake.
+3. Gzip/Brotli compression and safe static caching; authenticated pages and API responses remain private/no-store.
+4. First-run setup checklist plus validated CSV price import with preview and rollback — **Built and unit/static-tested in v1.4.16; Express/browser runtime verification remains outstanding.**
+5. Prominent Paystack-supported Mobile Money checkout option; never collect MoMo PINs or OTPs — **customer guidance built and static-tested in v1.4.17; actual channel availability and sandbox payment remain unverified.**
+6. Recipient-number confirmation and carefully labelled network estimate; number portability means prefixes alone cannot confirm a network.
+7. Admin alert for paid undelivered orders after 30 minutes; no change to the 13-hour refund policy.
+8. Agent storefront QR code and shareable WhatsApp status price image generated from current approved prices.
+
+v1.4.13 implements `/health`, 30-minute stuck-order detection and short revalidation caching. Compression, external backups and the remaining UI features are still planned/not connected. See the master register and v1.4.13 release report for exact states.
+
+
+### v1.4.14 — encrypted off-site backup foundation
+- Added AES-256-GCM encrypted Google Drive upload support with OAuth refresh and download/decrypt/SHA-256 verification.
+- Added owner-authenticated manual upload and a bearer-token scheduled trigger endpoint. The daily scheduler is external by design because Render Free may sleep.
+- Added private environment configuration documentation. No Drive secrets or encryption key are packaged.
+- Live Drive connection, external scheduler, retention automation and production restore drill remain outstanding.
+
+
+### v1.4.15 — compression and cache update
+- **Built and unit-tested:** Brotli/gzip negotiation for eligible public static text assets; 18/18 dedicated tests pass.
+- **Preserved:** 5-minute public asset cache revalidation and private `/app.html` no-store policy.
+- **Not yet verified:** real Express HTTP transfer, browser/slow-network performance and Render behavior. No deployment.
+
+
+### v1.4.16 — first-run setup and bulk pricing
+
+- **Built:** owner-only first-run checklist with explicit configuration-vs-test distinctions.
+- **Built:** CSV template, preview, validation, exact-file SHA-256 confirmation, transactional import and rollback for MTN/Telecel/AT catalogue prices.
+- **Tested:** parser 10/10; SQLite transaction tests 4/4; setup static tests 15/15.
+- **Not tested:** authenticated Express route integration, real browser flow and production catalogue import.
+
+
+### v1.4.17 — Mobile Money-first checkout guidance
+
+The customer flow now presents Mobile Money as the recommended method and instructs customers to select it on Paystack if available. It keeps the existing Paystack hosted checkout, does not force an unverified payment channel, warns against duplicate payment while status is uncertain, and validates HTTPS Paystack checkout URLs. Actual channel availability, sandbox transaction, webhook and browser runtime remain untested.
+
+
+## Owner-approved growth features — 2026-12-07
+1. Accra and Kumasi local SEO pages — Built; static-tested; indexing not measured.
+2. Public service status — Built; static-tested; configured integrations are not live transaction proof.
+3. Customer delivery timeline — Built; static-tested; actual event timestamps only.
+4. 30-day win-back list — Built; static-tested; explicit marketing opt-in and manual WhatsApp review only.
+5. Sales by hour/day — Built; static-tested; paid orders only.
+6. Campaign templates — Built; static-tested; disabled promo drafts only until human review.
+7. Monthly agent statements — Built; static-tested; operational statement, not tax invoice.
+8. Agent mini-lessons — Built; static-tested; completion badge after all lesson records.

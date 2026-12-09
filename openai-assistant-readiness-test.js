@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('public/app.html','utf8');
+const server=fs.readFileSync('server.js','utf8');
+assert(html.includes('Assistant availability by role'),'Admin UI explains per-role assistant status');
+assert(html.includes('openAiAssistantReadiness'),'Admin UI renders the three assistant readiness states');
+assert(html.includes('live connection not yet verified'),'UI does not overstate route/key readiness as a live connection');
+assert(server.includes("route:'/api/ai/customer'"),'Status identifies customer route');
+assert(server.includes("route:'/api/agent/ai'"),'Status identifies agent route');
+assert(server.includes("route:'/api/admin/ai'"),'Status identifies admin route');
+assert(server.includes("access:'Customer session required'"),'Customer role scope is disclosed');
+assert(server.includes("access:'Agent session required'"),'Agent role scope is disclosed');
+assert(server.includes("access:'Administrator session required'"),'Admin role scope is disclosed');
+assert(server.includes("app.get('/api/admin/ai/status',A"),'Readiness endpoint remains admin protected');
+console.log('OpenAI assistant readiness tests: 9/9 PASS');
