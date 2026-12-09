@@ -1,0 +1,65 @@
+/* UADS official eight-colour brand system — v1.4.41
+   Palette: red, pink, orange, green, white, yellow, blue and gold.
+   Use colour by purpose; maintain readable contrast and avoid rainbow overload. */
+:root{
+  --uads-red:#B4232D;--uads-pink:#C2185B;--uads-orange:#F28C28;
+  --uads-green:#167347;--uads-white:#FFFFFF;--uads-yellow:#F2C94C;
+  --uads-blue:#174A8B;--uads-gold:#B8860B;
+  --uads-ink:#172536;--uads-muted:#526174;--uads-page:#F7F9FC;
+  --uads-surface:#FFFFFF;--uads-line:#D9E2EE;
+  --uads-focus:#B8860B;
+  --green:var(--uads-green);--green2:#105B39;--deep:#103765;
+  --orange:var(--uads-orange);--pink:var(--uads-pink);
+  --pink-soft:#FCEAF1;--bg:var(--uads-page);--soft:#EDF3FA;
+  --text:var(--uads-ink);--ink:var(--uads-ink);--muted:var(--uads-muted);
+  --line:var(--uads-line);--white:var(--uads-white);
+  --uads-feature-line:rgba(23,74,139,.17);
+  --uads-feature-shadow:0 8px 24px rgba(16,45,89,.08);
+}
+html{background:var(--uads-page)}
+body{color:var(--uads-ink);background-color:var(--uads-page)}
+a{color:var(--uads-blue)}
+a:hover{color:var(--uads-pink)}
+h1,h2,h3{color:var(--uads-blue)}
+:focus-visible{outline:3px solid var(--uads-gold)!important;outline-offset:3px}
+button,.btn,[role="button"],input[type="submit"]{background-color:var(--uads-blue);color:var(--uads-white);border-color:var(--uads-blue)}
+button.secondary,.btn.secondary{background:var(--uads-white);color:var(--uads-blue);border:1px solid var(--uads-blue)}
+button.orange,.btn.orange{background:var(--uads-orange);color:#261606;border-color:#C96A12}
+button.danger,.btn.danger{background:var(--uads-red);color:#fff;border-color:var(--uads-red)}
+button.success,.btn.success{background:var(--uads-green);color:#fff;border-color:var(--uads-green)}
+header,.top{background-color:var(--uads-white);border-color:var(--uads-line)}
+.brand-mark,.mark{background:linear-gradient(135deg,var(--uads-blue),var(--uads-gold));color:#fff}
+.hero{background:linear-gradient(115deg,#103765,var(--uads-blue),#2365A8);color:#fff}
+.hero h1,.hero h2,.hero h3{color:#fff}
+.card,.box,.panel,.section,.metric,.bundle,.bundle-card,.game-card,article,
+.admin-section,.agent-dashboard .box,.agent-dashboard .metric,.agent-store .box{
+  border-color:var(--uads-feature-line);background-color:var(--uads-surface)
+}
+.tag,.pill,.network-chip,.badge{background:#EAF1FA;color:var(--uads-blue)}
+.status.success,.status.operational,.status.delivered{background:#E7F5EC;color:#105B39}
+.status.warning,.status.pending,.status.degraded{background:#FFF4D6;color:#704B00}
+.status.error,.status.failed,.status.offline{background:#FCE8E8;color:#9B1C25}
+input,select,textarea{border-color:#B8C8DC;color:var(--uads-ink);background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--uads-blue)!important;box-shadow:0 0 0 3px rgba(23,74,139,.14)}
+.bundle-card.network-mtn{border-top-color:var(--uads-yellow)!important}
+.bundle-card.network-telecel{border-top-color:var(--uads-red)!important}
+.bundle-card.network-at,.bundle-card.network-airteltigo{border-top-color:var(--uads-blue)!important}
+.bundle-card .gb,.bundle-card .price,.bundle-price{color:var(--uads-blue)}
+.bundle-card .network-chip{background:#F4F7FB;color:var(--uads-blue)}
+.portal-nav>a,.portal-nav summary,.uads-bottom-nav a,.uads-bottom-nav button{color:var(--uads-blue)}
+.portal-nav>a:hover,.portal-nav summary:hover,.more-nav-links a:hover{background:#EAF1FA;border-color:var(--uads-orange)}
+.uads-bottom-nav{background:var(--uads-white);border-color:var(--uads-line)}
+.daily-word-popup{border-color:var(--uads-gold);background:linear-gradient(145deg,#fff,#FFF8E5)}
+.daily-word-popup h2,.daily-word-kicker{color:var(--uads-blue)}
+.notice,.alert-warning{border-left-color:var(--uads-orange);background:#FFF4E8;color:#58320B}
+.alert-danger,.notice.error{border-left-color:var(--uads-red);background:#FCE8E8;color:#7F1D1D}
+.alert-success,.notice.success{border-left-color:var(--uads-green);background:#E7F5EC;color:#105B39}
+footer{background:linear-gradient(120deg,#EAF1FA,#FFF4E8,#FCEAF1);color:var(--uads-ink)}
+@media(prefers-color-scheme:dark){
+ :root{--uads-ink:#EDF3FA;--uads-muted:#B7C4D5;--uads-page:#111B29;--uads-surface:#172638;--uads-line:#34485F;--bg:#111B29;--soft:#1B2B3F;--text:#EDF3FA;--muted:#B7C4D5;--line:#34485F;--pink-soft:#392334}
+ body{background-color:var(--uads-page);color:var(--uads-ink)}
+ header,.top,.card,.box,.panel,.section,.metric,.bundle,.bundle-card,.game-card,article,.more-nav-panel{background-color:var(--uads-surface);color:var(--uads-ink)}
+ input,select,textarea{background:#142235;color:var(--uads-ink);border-color:#52677F}
+ .tag,.pill,.network-chip{background:#263D59;color:#DCEBFF}
+ .uads-bottom-nav{background:#172638}
+}
