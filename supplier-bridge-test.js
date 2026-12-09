@@ -2,10 +2,10 @@
 const assert=require('node:assert/strict');
 const s=require('./supplier-bridge');
 const crypto=require('node:crypto');
-const env={DATAPLUG_API_KEY:'private-test-key',UADS_SUPPLIER_NETWORKS:'MTN,TELECEL,AT',UADS_SUPPLIER_AUTO_DELIVERY:'false',DATAPLUG_WEBHOOK_SECRET:'whsec_test'};
+const env={DATAPLUG_API_KEY:'private-test-key',DATAPLUG_API_CONTRACT_VERIFIED:'true',UADS_SUPPLIER_NETWORKS:'MTN,TELECEL,AT',UADS_SUPPLIER_AUTO_DELIVERY:'false',DATAPLUG_WEBHOOK_SECRET:'whsec_test'};
 const cfg=s.config(env);
-assert.equal(cfg.configured,true);assert.equal(cfg.base,s.BASE);assert.deepEqual(cfg.networks,['MTN','TELECEL','AT']);assert.equal(cfg.autoDelivery,false);
-assert.equal(s.config({...env,DATAPLUG_API_KEY:''}).configured,false);assert.equal(s.config({...env,DATAPLUG_API_KEY:'',UADS_SUPPLIER_API_KEY:'legacy-gateway-key'}).configured,false);assert.deepEqual(s.config({...env,UADS_SUPPLIER_NETWORKS:'not-a-network'}).networks,[]);
+assert.equal(cfg.configured,true);assert.equal(cfg.credentialsConfigured,true);assert.equal(cfg.contractVerified,true);assert.equal(cfg.base,s.BASE);assert.deepEqual(cfg.networks,['MTN','TELECEL','AT']);assert.equal(cfg.autoDelivery,false);
+assert.equal(s.config({...env,DATAPLUG_API_KEY:''}).configured,false);assert.equal(s.config({...env,DATAPLUG_API_CONTRACT_VERIFIED:'false'}).configured,false);assert.equal(s.config({...env,DATAPLUG_API_CONTRACT_VERIFIED:'false'}).autoDelivery,false);assert.equal(s.config({...env,DATAPLUG_API_KEY:'private-test-key',DATAPLUG_API_CONTRACT_VERIFIED:'false'}).credentialsConfigured,true);assert.deepEqual(s.config({...env,DATAPLUG_API_CONTRACT_VERIFIED:'false'}).networks,[]);assert.equal(s.config({...env,DATAPLUG_API_KEY:'',UADS_SUPPLIER_API_KEY:'legacy-gateway-key'}).configured,false);assert.deepEqual(s.config({...env,UADS_SUPPLIER_NETWORKS:'not-a-network'}).networks,[]);
 assert.equal(s.normalizeNetwork('AirtelTigo'),'AT');assert.equal(s.normalizeNetwork('unknown'),null);
 assert.equal(s.decodePackage(s.encodePackage({network:'mtn',size_gb:2,price:7.8})).size_gb,2);
 (async()=>{
@@ -19,5 +19,5 @@ assert.equal(s.decodePackage(s.encodePackage({network:'mtn',size_gb:2,price:7.8}
  const ts=String(Math.floor(Date.now()/1000)),raw=Buffer.from('{"id":"evt-1"}'),sig=crypto.createHmac('sha256','whsec_test').update(ts+'.').update(raw).digest('hex');assert.equal(s.verifyWebhook(raw,{'x-webhook-timestamp':ts,'x-webhook-signature':'sha256='+sig},'whsec_test'),true);assert.equal(s.verifyWebhook(raw,{'x-webhook-timestamp':ts,'x-webhook-signature':'sha256='+sig},'wrong-secret'),false);
  await assert.rejects(()=>s.purchase({bundleCode:'bad-code',recipient:'0241234567'},{config:cfg,fetch:fake}),/valid DATAPLUG package mapping/);
  await assert.rejects(()=>s.purchase({bundleCode:s.encodePackage({network:'telecel',size_gb:1}),recipient:'0201234567'},{config:s.config({...env,UADS_SUPPLIER_NETWORKS:'MTN'}),fetch:fake}),/not enabled/);
- console.log('DATAPLUG supplier bridge tests: 16/16 passed.');
+ console.log('DATAPLUG supplier bridge tests: 17/17 passed.');
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('public/play-games.html','utf8');
+const expected={16:'draughts',6:'bubble',29:'vocab',66:'synonym',33:'geography',38:'french',22:'oware',86:'data',87:'tycoon',92:'scam',93:'daily',110:'battle'};
+const cards=[...html.matchAll(/<a class="card game" href="#([a-z]+)" data-game-id="(\d+)"/g)].map(m=>({route:m[1],id:+m[2]}));
+assert.equal(cards.length,12,'exactly twelve approved games must appear on the hub');
+for(const [id,route] of Object.entries(expected)) assert.ok(cards.some(c=>c.id===+id&&c.route===route),`approved game ${id} (${route}) is present`);
+for(const id of [18,58,75]) assert.ok(!cards.some(c=>c.id===id),`excluded game ${id} is absent`);
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+for(const route of Object.values(expected)) assert.match(script,new RegExp(`\\b${route}:\\s*[A-Za-z]+View`),`${route} has a working route`);
+for(const marker of ['Bubble Shooter','Vocabulary Builder','Synonym Challenge','Geography Quiz','French Learning Game','Data Detective','UADS Business Tycoon','Scam Detective','Daily UADS Challenge','Quiz Battle']) assert.ok(html.includes(marker),`${marker} is present`);
+console.log('PASS approved 12-game selection, exclusions, hub cards and routes');

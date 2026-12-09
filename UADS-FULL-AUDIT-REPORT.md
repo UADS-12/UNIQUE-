@@ -1,3 +1,69 @@
+# UADS Full Project Audit Addendum — 6 December 2026 (v1.4.5)
+
+**Current working package:** `UADS_2026-12-06_OPENAI_LIVE_TEST_GUARD_v1.4.5.zip` (source package; not deployed).
+
+- OpenAI Chat Completions remains documented in the current API reference. OpenAI recommends Responses for new projects; UADS retains the existing Chat Completions integration for this increment and replaces deprecated `max_tokens` with `max_completion_tokens`.
+- Added an admin-only live API test with explicit credit-use confirmation and token usage reporting. The UI distinguishes a configured API key from a successful live API test.
+- Customer messages and admin questions/aggregate metrics are sent to OpenAI; the UI now warns against including private/customer details. Admin metrics remain aggregate-only; no customer identifiers are attached.
+- OpenAI mock tests: 7/7. OpenAI integration static checks: 13/13. Full static suite: 419 PASS output lines, zero FAIL lines. SQLite schema/migration, dispute SQL, backup smoke and isolated restore drill passed; runtime HTTP tests stopped at the missing Express dependency. No real API key, billing, production call or Render log verification was available.
+- Prior supplier and package verification results from v1.4.4 are preserved. Full release status remains source-only, not production-cleared.
+
+**Release decision: NOT CLEARED FOR PRODUCTION.**
+
+---
+
+# UADS Full Project Audit Addendum — 6 December 2026 (v1.4.4)
+
+**Current working package:** `UADS_2026-12-06_SUPPLIER_DOC_CONFORMANCE_v1.4.4.zip` (source package; not deployed).
+
+- The owner-supplied `justbuy-api-docs-all.txt` explicitly documents the JUSTBUY/DATAPLUG Cheap Data API base URL `https://api.dataplug.store/functions/v1`, Bearer API-key authentication, package/balance/purchase/order tracking endpoints, order states, duplicate-order limits and signed webhook contract. The adapter's core host and endpoint paths match that documentation.
+- This evidence corrects the v1.4.3 wording: the API contract is documented; the supplier account, API key, wallet, webhook registration and live delivery remain unconnected/unverified. The public `datapluggh.com` storefront and its remote logo assets are not assumed to be operated/authorized by the API provider.
+- The default-off `DATAPLUG_API_CONTRACT_VERIFIED` setting is an owner acknowledgement gate, not a live integration health check. `UADS_SUPPLIER_AUTO_DELIVERY` remains false by default.
+- Static suite: 412 PASS output lines, zero FAIL lines. Supplier documentation conformance 11/11, supplier bridge 17/17, preflight 19/19, release docs 10/10.
+- SQLite schema/migration, dispute SQL, backup smoke and isolated restore drill passed. The full SQLite/runtime suite stopped at `admin-security-test.js` because Express is missing. Online npm install timed out; offline install lacks cached `wrappy@1.0.2`. No substitute server/dependency was used.
+- No supplier API request, purchase, Paystack transaction, OpenAI end-to-end call, notification delivery, Render deployment or production smoke test was performed.
+
+**Release status: NOT CLEARED FOR PRODUCTION.**
+
+---
+
+# UADS Full Project Audit — 6 December 2026 (v1.4.0)
+
+**Current working package:** `UADS_2026-12-06_PORTAL_THEME_COMPETITOR_AUDIT_v1.4.0.zip` (source package; not deployed)
+**Starting baseline:** `UADS_2026-12-05_ADMIN_ROUTE_GUARD_v1.3.9.zip`
+
+## 1. Latest increment
+v1.4.0 preserves the v1.3.9 source tree and adds grouped portal navigation, approved green/orange/pink styling, decorated bundle cards, a public competitor benchmark and regression checks. This is a usability/research increment; it does not connect external services or resolve the agent multi-network database gap.
+
+## 2. Audit findings requiring priority work
+
+| Area | Finding | Status |
+|---|---|---|
+| Admin navigation | 22 links were presented as one flat strip | Improved to three expandable groups; static-tested |
+| Agent navigation | Agent dashboard content was a long ungrouped page | Added three expandable groups and real jump targets; static-tested |
+| Theme | Earlier source and tests deliberately excluded pink | Restored restrained pink accent with green/orange; test updated |
+| Data cards | Cards were plain and used network text, not official logos | Decorative card styles improved; official logos still not implemented |
+| Agent multi-network orders | API explicitly refuses non-MTN agent orders; price schema only stores agent + GB | Not fixed in v1.4.0; requires schema migration and full test coverage |
+| Paystack | Secret configuration gate exists; no private credentials in source | Not connected/live-tested |
+| DATAPLUG | Adapter and static tests exist; no owner credentials/wallet/live test | Not connected/live-tested |
+| OpenAI | Server-side assistant source and static tests exist | Actual key, billing/usage and end-to-end production call unverified |
+| Outbound notifications | In-app notifications only | Email/SMS/WhatsApp automation not connected |
+| SIM eligibility | Only format/common MTN-prefix validation is available | SIM activity/eligibility cannot be claimed |
+| Backups | Local SQLite backup and isolated restore drill | Off-server backup and deployed production restore remain open |
+| Admin permissions | All admin routes have authentication coverage; current owner-only gate is containment | Full role-specific least-privilege matrix not implemented |
+| Production | Package source only | Render deployment and post-deploy smoke tests not performed |
+
+## 3. Competitor research
+See `COMPETITOR-BENCHMARK-2026-12-06.md` for the 11-platform feature table, sources, recommended UADS priorities and research limitations. Public claims are not independent proof of competitor operations.
+
+## 4. Release decision
+**NOT CLEARED for production/live customer payments or automatic fulfilment.** Continue with agent multi-network architecture, verified official network logos, dependency/runtime test completion, mobile browser end-to-end testing, Paystack sandbox, supplier sandbox/live authorization, OpenAI end-to-end verification, off-server backup/restore and Render production smoke tests.
+
+## 5. Evidence policy
+For every future change, record exact files changed, actual examples, test commands and results, and distinguish Planned / Built / Connected / Tested / Deployed. A UI label is not proof of an integration. A source ZIP is not proof of production deployment.
+
+---
+
 # UADS Full Project Audit — 5 December 2026
 
 **Audited package:** `UADS_2026-12-05_DELIVERY_LIFECYCLE_CONSISTENCY_v1.3.6.zip`  
@@ -138,3 +204,25 @@ A fail-closed guard was added to authenticated administrator middleware: only th
 ## v1.3.9 follow-up — administrator route authentication inventory (5 December 2026)
 
 A new static regression test enumerates 81 administrator API route declarations in `server.js`. All administrator endpoints except the login endpoint use the shared authenticated administrator middleware (`auth('admin')` or `A`); the login endpoint uses its dedicated rate limiter. This is static source inspection, not a runtime authorization test. It does not implement role-specific least-privilege permissions. The existing v1.3.8 fail-closed owner-only policy remains in place. Runtime HTTP/API tests, full permission matrix and non-owner role provisioning remain outstanding.
+
+
+## v1.4.1 audit update — agent multi-network pricing
+The prior v1.4.0 finding that agent storefront orders were MTN-only has been addressed at source level. The current code supports agent-specific pricing against exact Telecel/AT network-bundle records, returns those prices to the agent dashboard, and carries the selected network and bundle code into the order request. Supplier availability and package mapping checks remain mandatory. Live network ordering is still unverified because production DATAPLUG credentials, wallet funding, and an authorized live test have not been supplied/performed.
+
+
+## v1.4.39 consolidation note
+
+Supplier record duplication was removed at the data-model/API level by migrating legacy relationship rows into `supplier_directory`; duplicate supplier names are blocked across both creation workflows. Paystack and OpenAI admin credential portals were restored alongside the v1.4.35/v1.4.36 features. Full release clearance is still blocked on runtime, provider, persistence and deployment verification.
+
+
+## v1.4.39 consolidated validation (8 December 2026)
+
+- Consolidated v1.4.35/v1.4.36 agent and supplier relationship work with v1.4.38 Paystack, OpenAI and multi-supplier credential portal code.
+- Supplier relationship and technical supplier records now share one canonical `supplier_directory` record and one contact-history table. Legacy relationship rows migrate into the canonical directory and duplicate supplier names are blocked through both creation paths.
+- Removed duplicate app section/function copies and duplicate server route declarations discovered during reconciliation.
+- Full static suite: **803 PASS output lines, exit code 0, zero failing assertions**.
+- OpenAI Connection Centre: 13/13; Paystack Connection Centre: 18/18; supplier directory: 19/19; supplier relationship unification: 14/14; supplier credential bridge: 9/9; role navigation: 10/10.
+- Inline JavaScript syntax checks passed for homepage, customer app, agent dashboard and admin content page.
+- SQLite suite passed supplier directory schema, integration schema, growth, dispute and backup/restore smoke stages, then stopped at `admin-security-test.js` because Express is not installed. Offline dependency installation could not complete because `wrappy@1.0.2` is not in the local npm cache.
+- No Paystack/OpenAI/supplier credentials were supplied; no real provider request, payment, refund, delivery, GitHub push or deployment was performed.
+- **Release remains a development source candidate, not production-cleared.**

@@ -1,3 +1,29 @@
+# v1.4.0 Predeployment Test Report — 6 December 2026
+
+## Exact source baseline and changes
+- Starting ZIP: `UADS_2026-12-05_ADMIN_ROUTE_GUARD_v1.3.9.zip` (302,364 bytes; 163 entries).
+- Updated source version: `1.4.0`.
+- Added grouped administrator/agent navigation, approved pink accent, decorated bundle cards, competitor benchmark report and regression checks. See `UPGRADE-LOG.md` for exact file-level scope.
+
+## Verification performed
+- `npm run test:static`: **PASS**, 392 PASS assertions, 0 FAIL assertions, exit code 0.
+- `portal-navigation-static-test.js`: **7/7 PASS**.
+- `theme-regression-test.js`: **9/9 PASS**.
+- `agent-portal-static-test.js`: passed all listed checks, including the three-group portal structure and palette.
+- Inline JavaScript syntax compilation for `public/app.html`, `public/agent-dashboard.html`, `public/index.html` and `public/agent-store.html`: **PASS**.
+- `node --check server.js` and the source syntax checks included in the static suite: **PASS**.
+- SQLite schema/migration, delivery-dispute, backup smoke and isolated backup/restore drill: **PASS** in the earlier full test attempt.
+
+## Verification blocked / not performed
+- `npm test`: **BLOCKED** at the Express-dependent `admin-security-test.js` because `express` is not installed in this isolated environment. `npm ci` did not complete, so the remaining Express-dependent SQLite/runtime tests could not run.
+- No browser/mobile end-to-end test, live Paystack transaction, supplier purchase/delivery, refund payout, OpenAI provider call, Render deployment or production smoke test was performed.
+- Official network logo assets are not included; only card styling and network text chips were updated.
+
+## Release decision
+**Source package only — NOT CLEARED for production.** Do not enable live customer payments or automatic fulfilment on the strength of this static test report.
+
+---
+
 # UADS pre-deployment test report — v1.3.9 (5 December 2026)
 
 ## Latest verification
@@ -167,3 +193,104 @@ Open the private admin portal, go to **Agents**, find the agent, and select **Vi
 - `npm run test:static`: PASS (all bundled static checks).
 - Runtime administrator authorization test: NOT RUN; Express dependency unavailable after npm installation timed out.
 - Production deployment, Paystack sandbox, supplier and browser/mobile E2E: NOT RUN.
+
+
+## v1.4.1 agent network pricing verification
+- `agent-network-pricing-test.js`: PASS — exact bundle-key schema, agent price override, UADS base-price fallback, hide state, foreign-key protection, cascade cleanup, and server/storefront/dashboard wiring.
+- `node --check server.js`: PASS.
+- Inline script syntax checks for `public/agent-store.html` and `public/agent-dashboard.html`: PASS.
+- `npm ci --ignore-scripts --offline`: BLOCKED because the local npm cache lacks a required package tarball (`wrappy@1.0.2`); no dependency was substituted.
+- `npm run test:sqlite`: schema, dispute, backup and isolated restore stages pass; Express-dependent tests stop because `express` is not available in the working environment.
+
+
+## v1.4.1 full static regression outcome
+`npm run test:static` completed successfully after the multi-network agent changes, including the new `agent-network-pricing-test.js`. The new dedicated test passed both SQLite behavior checks and server/API/storefront/dashboard static integration checks. `node --check server.js` and both edited agent-page inline scripts passed.
+
+The complete runtime suite is not yet green: the SQLite schema/dispute/backup/restore checks pass, but Express-dependent integration tests cannot run because `express` is missing from this isolated workspace. Offline dependency installation is blocked by a missing npm-cache tarball, and a normal `npm ci` attempt timed out. This is an environment blocker; it is not represented as a passing runtime test.
+
+
+## v1.4.2 network logo and research checks
+- `network-logo-assets-test.js`: PASS — MTN, Telecel and AT image references are wired into homepage and agent storefront with alt text, lazy loading, async decoding and failure fallback.
+- Inline JavaScript syntax checks for `public/index.html` and `public/agent-store.html`: PASS.
+- Logo assets are remote-hosted on DataPlug's public website; not bundled locally and not represented as official operator media-kit files. Confirm brand-use permissions before broader commercial rollout.
+
+
+# v1.4.3 Predeployment Test Report — 6 December 2026
+
+## Changes
+- Fail-closed DATAPLUG supplier contract verification gate; default false.
+- Supplier calls require both credentials and written-contract verification flag. Automatic delivery remains disabled unless both are present and the separate delivery switch is enabled.
+- Updated admin panel, deployment preflight and documentation.
+
+## Targeted verification
+- `node --check supplier-bridge.js`: PASS.
+- `node --check server.js`: PASS.
+- `node --check preflight.js`: PASS.
+- `node supplier-bridge-test.js`: PASS (17/17).
+- `node preflight-test.js`: PASS (19/19).
+
+## Not performed / blocked
+- No DataPlug account, provider contract or API credentials were available for identity confirmation. No supplier API calls or purchases were made.
+- No Paystack transaction, OpenAI API call, outbound notification, Render deployment or production smoke test was performed.
+- `npm run test:static`: PASS; all static groups completed with 399 PASS output lines, including the 9/9 release documentation checks, 19/19 preflight checks and 17/17 supplier bridge tests.
+- `npm run test:sqlite`: PARTIAL PASS — schema/migration, dispute SQL, backup smoke and isolated restore drill passed; the suite then stopped at `admin-security-test.js` because `express` is not installed (`MODULE_NOT_FOUND`). Runtime tests after that point were not reached.
+
+**Release status: SOURCE PACKAGE ONLY — NOT CLEARED FOR PRODUCTION.**
+
+
+
+# v1.4.4 Predeployment Test Report — 6 December 2026
+
+## Changes
+- Corrected supplier identity/API status based on the owner-supplied JUSTBUY/DATAPLUG Cheap Data API manual. The manual identifies the API base URL and documents core endpoints, Bearer authentication, order states, duplicate-order limits and signed webhook rules.
+- Admin UI now says “Key + docs acknowledged” rather than implying that credentials are live-verified.
+- Kept the contract acknowledgement and automatic-delivery gates default-off.
+- Added supplier documentation conformance regression checks.
+
+## Verification
+- `node --check server.js`: PASS.
+- `node --check supplier-bridge.js`: PASS.
+- `node supplier-contract-doc-conformance-test.js`: PASS (11/11).
+- `node supplier-bridge-test.js`: PASS (17/17).
+- `node preflight-test.js`: PASS (19/19).
+- `npm run test:static`: PASS (412 PASS output lines; zero FAIL lines).
+- `node integration-schema-test.js`: PASS.
+- `node delivery-dispute-sql-test.js`: PASS.
+- `node backup-sqlite-smoke-test.js`: PASS.
+- `node backup-restore-drill-test.js`: PASS (integrity, core records, settings and foreign keys verified).
+- `npm run test:sqlite`: PARTIAL PASS; stopped at `admin-security-test.js` because `express` is not installed (`MODULE_NOT_FOUND`). Later runtime tests were not reached.
+
+## Not performed / blocked
+- No supplier account read-only API call, wallet check, webhook registration/test or purchase.
+- No Paystack sandbox transaction, OpenAI end-to-end API call, outbound notification, Render deployment or production smoke test.
+- `npm ci --ignore-scripts --no-audit --no-fund` timed out. `npm ci --ignore-scripts --offline --no-audit --no-fund` reports missing cached tarball `wrappy@1.0.2`; no fake dependency or shim was used. Express-backed runtime HTTP tests cannot yet be completed.
+
+**Release status: SOURCE PACKAGE ONLY — NOT CLEARED FOR PRODUCTION.**
+
+
+# v1.4.5 Predeployment Test Report — 6 December 2026
+
+## Changes
+- OpenAI request uses `max_completion_tokens` instead of deprecated `max_tokens`.
+- Token usage is surfaced when provided by the API.
+- Added admin-only live API test endpoint (3 requests/hour) and explicit UI confirmation because it may consume API credits.
+- AI key-presence wording no longer claims a live connection.
+- Customer and administrator privacy notices now explain the OpenAI data flow and warn against submitting personal/secret details.
+
+## Verification
+- `node --check openai-assistant.js`: PASS.
+- `node --check server.js`: PASS.
+- `node openai-assistant-test.js`: PASS (7/7).
+- `node openai-integration-static-test.js`: PASS (13/13).
+- `npm run test:static`: PASS (419 PASS output lines; zero FAIL lines).
+- Release documentation checks: 13/13 PASS.
+- OpenAI assistant mocked tests: 7/7 PASS.
+- OpenAI integration static checks: 13/13 PASS.
+
+## Not performed / blocked
+- No real OpenAI API call, API key validation, usage/billing check or production log review. The live test is available for the authorised account holder after private key configuration.
+- `npm run test:sqlite`: schema/migration, dispute SQL, backup smoke and isolated restore drill passed; it then stopped at `admin-security-test.js` because Express is not installed (`MODULE_NOT_FOUND`). Later runtime tests were not reached.
+- No supplier API call/purchase, Paystack sandbox transaction, outbound notification or Render deployment.
+- Express-backed runtime tests remain blocked by missing local dependency; npm install timed out and offline cache lacks `wrappy@1.0.2`.
+
+**Release status: SOURCE PACKAGE ONLY — NOT CLEARED FOR PRODUCTION.**

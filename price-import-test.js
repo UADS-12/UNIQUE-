@@ -1,0 +1,12 @@
+'use strict';const assert=require('node:assert/strict');const {validateCsv,parseCsv,MAX_BYTES}=require('./price-import');
+const good='network,gb,price,active,code,description\nMTN,1,5.00,true,,Starter\nTELECEL,5,18.50,false,TEL-5GB,Manual bundle\nAT,10,30.00,yes,AT10,Ten GB';
+const ok=validateCsv(good);assert.equal(ok.errors.length,0);assert.equal(ok.items.length,3);assert.equal(ok.items[0].price,5);assert.equal(ok.items[1].active,false);assert.equal(ok.items[2].network,'AT');
+assert.match(validateCsv('network,gb,price,active\nMTN,1,0,true').errors[0],/positive GHS/);
+assert.match(validateCsv('network,gb,price,active\nVODAFONE,1,5,true').errors[0],/network must/);
+assert.match(validateCsv('network,gb,price,active,code\nTELECEL,5,4,true,').errors[0],/requires a valid bundle code/);
+assert.match(validateCsv('network,gb,price,active\nMTN,1,5,true\nMTN,1,6,true').errors.join(' '),/duplicate MTN/);
+assert.throws(()=>parseCsv('network,gb,price,active\nMTN,1,"5,true'),/unclosed/);
+assert.throws(()=>parseCsv('x'.repeat(MAX_BYTES+1)),/8 KB/);
+assert.throws(()=>parseCsv('network,gb,price,active,active\nMTN,1,5,true,true'),/duplicate/);
+assert.throws(()=>parseCsv('network,gb,price,active\nMTN,1,5,true,extra'),/fields/);
+console.log('Price CSV tests: 10/10 passed');

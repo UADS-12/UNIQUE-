@@ -28,8 +28,10 @@ else add('Paystack configuration', false, secret ? 'Invalid key prefix or placeh
 if (process.env.PAYSTACK_AUTO_REFUNDS_ENABLED === 'true' && !(validLiveKey && process.env.NODE_ENV === 'production' && publicHttps && process.env.PAYSTACK_LIVE_ENABLED === 'true')) add('Automatic refund safety gate', false, 'Automatic payouts require a ready live Paystack configuration in production.', 'ERROR');
 if (validLiveKey) add('Paystack webhook signing secret', String(process.env.PAYSTACK_WEBHOOK_SECRET||'').startsWith('whsec_'), 'Use the current Paystack-Signature webhook signing secret for live events; the legacy X-Paystack-Signature fallback is for migration only.', 'WARN');
 const supplierKey=String(process.env.DATAPLUG_API_KEY||'');
+const supplierContractVerified=process.env.DATAPLUG_API_CONTRACT_VERIFIED==='true';
 add('DATAPLUG supplier credentials',!!supplierKey,'Set DATAPLUG_API_KEY privately in the hosting environment; this check does not contact or validate the supplier account.','WARN');
-if(process.env.UADS_SUPPLIER_AUTO_DELIVERY==='true'&&!supplierKey)add('Supplier auto-delivery safety gate',false,'Automatic delivery cannot be enabled without a DATAPLUG_API_KEY.','ERROR');
+add('DATAPLUG API contract verification',supplierContractVerified,'Keep false until the provider confirms the API hostname, endpoints, authentication, payloads, statuses and webhook signature rules in written documentation.','WARN');
+if(process.env.UADS_SUPPLIER_AUTO_DELIVERY==='true'&&(!supplierKey||!supplierContractVerified))add('Supplier auto-delivery safety gate',false,'Automatic delivery requires both a private DATAPLUG_API_KEY and explicit API contract verification.','ERROR');
 if(process.env.DATAPLUG_WEBHOOK_SECRET)add('DATAPLUG webhook signing secret',String(process.env.DATAPLUG_WEBHOOK_SECRET).startsWith('whsec_'),'Store the provider signing secret privately; preflight does not test webhook delivery.','WARN');
 if (!process.env.PUBLIC_URL) add('Public HTTPS URL', false, 'Set PUBLIC_URL to the HTTPS site address before testing checkout.', 'WARN');
 else { try { const u = new URL(process.env.PUBLIC_URL); add('Public HTTPS URL', u.protocol === 'https:', 'PUBLIC_URL must use HTTPS.'); } catch { add('Public HTTPS URL', false, 'PUBLIC_URL must be a valid URL.'); } }
