@@ -19,5 +19,6 @@ assert.equal(s.decodePackage(s.encodePackage({network:'mtn',size_gb:2,price:7.8}
  const ts=String(Math.floor(Date.now()/1000)),raw=Buffer.from('{"id":"evt-1"}'),sig=crypto.createHmac('sha256','whsec_test').update(ts+'.').update(raw).digest('hex');assert.equal(s.verifyWebhook(raw,{'x-webhook-timestamp':ts,'x-webhook-signature':'sha256='+sig},'whsec_test'),true);assert.equal(s.verifyWebhook(raw,{'x-webhook-timestamp':ts,'x-webhook-signature':'sha256='+sig},'wrong-secret'),false);
  await assert.rejects(()=>s.purchase({bundleCode:'bad-code',recipient:'0241234567'},{config:cfg,fetch:fake}),/valid DATAPLUG package mapping/);
  await assert.rejects(()=>s.purchase({bundleCode:s.encodePackage({network:'telecel',size_gb:1}),recipient:'0201234567'},{config:s.config({...env,UADS_SUPPLIER_NETWORKS:'MTN'}),fetch:fake}),/not enabled/);
- console.log('DATAPLUG supplier bridge tests: 17/17 passed.');
+ s.setConfigProvider(()=>cfg);const providerCalls=[];const providerBalance=await s.getBalance({fetch:async(url,init)=>{providerCalls.push({url,init});return {ok:true,status:200,json:async()=>({success:true,data:{balance:25,currency:'GHS'}})}}});assert.equal(providerBalance.balance,25);assert.equal(providerCalls[0].init.headers.Authorization,'Bearer private-test-key');s.setConfigProvider(null);assert.throws(()=>s.setConfigProvider('invalid'),/must be a function or null/);
+ console.log('DATAPLUG supplier bridge tests: configuration-provider checks passed.');
 })().catch(e=>{console.error(e);process.exit(1)});
