@@ -1,3 +1,12 @@
+## v1.4.11 — DataPlug webhook secret and signature hardening (6 December 2026)
+
+- Replaced the reference ZIP's older webhook registration behavior, which could return the signing secret to the browser, with disabled-first registration and server-side secret matching before enablement.
+- The browser receives only the webhook URL and a confirmation that the secret remained server-side; no clipboard copy action is exposed.
+- Enforced a 10-digit Unix-second webhook timestamp and retained the five-minute replay protection, raw-body HMAC, event-header matching, duplicate-event handling and terminal-state protections.
+- Added focused webhook hardening and setup-safety regression tests; updated the release version and checksums.
+- These tests do not prove a live DataPlug account or webhook event. The previously exposed chat secret is not reused. Automatic supplier purchases remain disabled.
+- Production remains blocked by ephemeral Render Free SQLite storage and unverified live payment/supplier/AI integrations.
+
 ## v1.3.9 — administrator API route-guard regression coverage (5 December 2026)
 
 - Added `admin-route-guard-test.js` to enumerate administrator API route declarations and assert that all endpoints except the rate-limited login route use `auth('admin')` or the shared authenticated middleware `A`.
@@ -243,3 +252,285 @@ Version 1.2.2 adds customer and admin AI assistants. Configure `OPENAI_API_KEY` 
 - Added `delivery-lifecycle-consistency-test.js` (19/19 passed) and expanded refund/delivery lock checks (11/11 passed).
 - Verification: full `npm run test:static` passed with 367 PASS assertions; `node --check server.js` passed as part of the suite. Four SQLite/schema/backup/restore test stages passed before the suite reached `admin-security-test.js` and stopped because `express` is not installed in this isolated environment. Remaining Express-dependent runtime tests were not run.
 - No real supplier delivery, Paystack refund, browser session, or production deployment was performed. Manual delivery confirmation is an audited staff confirmation; it does not itself send data or independently verify network delivery.
+
+
+## v1.4.0 — portal navigation, theme and competitor benchmark (6 December 2026)
+
+### Starting point
+- Exact baseline inspected: `UADS_2026-12-05_ADMIN_ROUTE_GUARD_v1.3.9.zip` (302,364 bytes; 163 ZIP entries).
+- Preserved this source tree as the sole upgrade base. No earlier ZIP was used.
+
+### Implemented
+- Administrator portal navigation grouped into three expandable sections, retaining all 22 original destinations.
+- Agent portal navigation grouped into three expandable sections with working page anchors and a customer-help note that does not expose private customer records.
+- Restored a restrained pink accent alongside green and orange across the public, agent and admin interfaces; updated dark-mode surfaces.
+- Improved visual treatment of homepage and agent storefront bundle cards.
+- Added `COMPETITOR-BENCHMARK-2026-12-06.md` with 11 public platform feature comparisons, UADS gaps, recommendations and source URLs.
+- Added `portal-navigation-static-test.js`; updated theme and agent portal tests.
+
+### Verification
+- Inline JavaScript syntax checks for all four edited HTML files passed.
+- Portal navigation static checks passed 7/7.
+- Full static suite and exact totals are recorded in `PREDEPLOYMENT-TEST-REPORT.md` after final rerun.
+- `npm test` did not complete: the SQLite suite reached the Express-dependent `admin-security-test.js` and failed because `express` was unavailable. The attempted `npm ci` did not complete in this environment.
+
+### Not done / not claimed
+- Official MTN, Telecel and AT logo files are not installed. The card treatment is improved, but real network logos are still outstanding.
+- Agent storefront Telecel/AT ordering remains unsupported by the existing schema and server guard; this needs a dedicated network-aware migration.
+- No Paystack, DATAPLUG or OpenAI live credentials were configured or tested.
+- No real payment, data delivery, refund, Render deployment or production smoke test was performed.
+
+### Release classification
+Source ZIP only. Not cleared for production.
+
+
+## v1.4.1 — multi-network agent storefront pricing (6 December 2026)
+
+### Starting point
+- Exact baseline: `UADS_2026-12-06_PORTAL_THEME_COMPETITOR_AUDIT_v1.4.0.zip`.
+- No earlier package was used. All existing v1.4.0 files and features were carried forward.
+
+### Implemented
+- Network-aware agent pricing for exact Telecel/AT bundle records.
+- Agent dashboard pricing controls for additional networks.
+- Agent storefront cards and checkout now pass the selected network and bundle code.
+- Server-side order pricing uses the agent's network-specific price or falls back to the UADS base price; below-base prices are rejected.
+- Supplier/network configuration and exact-package checks remain mandatory.
+
+### Verification
+- Dedicated SQLite/static agent-network-pricing test passed.
+- JavaScript syntax checks passed for server and both agent pages.
+- Complete static suite and runtime-suite limitation recorded in the release test report.
+
+### Not done / not claimed
+- Live Telecel/AT ordering cannot be demonstrated until DATAPLUG is configured with valid supplier funds, package mappings and delivery permissions.
+- No official network logos, live Paystack/OpenAI connection, production deployment or production smoke test are claimed by this release.
+
+
+## v1.4.2 — network logo references and expanded research (6 December 2026)
+
+### Starting point
+- Exact baseline: `UADS_2026-12-06_MULTI_NETWORK_AGENT_PRICING_v1.4.1.zip`.
+- No older package used; all v1.4.1 files and features carried forward.
+
+### Implemented
+- Homepage and public agent storefront cards now display actual MTN, Telecel and AT logo images from the public DataPlug website image URLs, with accessible labels and image-failure fallback.
+- Added `network-logo-assets-test.js` to the static suite.
+- Expanded competitor benchmark with DataPlug public storefront observations, DataConnectGH and FameTech API documentation, and operator self-service/offer-rule observations.
+
+### Not done / not claimed
+- Logo image files are remote-hosted and are not an official operator media-kit bundle; confirm commercial brand-use requirements.
+- No live supplier API, wallet, purchase, webhook or delivery verification was performed.
+- No production deployment or live payment test was performed.
+
+
+## v1.4.5 — OpenAI API connection verification controls (6 December 2026)
+
+- Built directly from v1.4.4; no existing files removed.
+- Replaced deprecated OpenAI `max_tokens` with `max_completion_tokens`; captured token usage when returned.
+- Added an admin-only, rate-limited live API test endpoint with a fixed test prompt and explicit UI confirmation before using API credits.
+- Updated AI status and customer/admin privacy messaging.
+- Added `OPENAI-INTEGRATION-REVIEW-2026-12-06.md` and the v1.4.4-to-v1.4.5 comparison report.
+- Mock OpenAI unit test: 7/7 PASS; OpenAI integration static checks: 13/13 PASS. No real API call, key validation, billing check or production test was performed.
+
+## v1.4.4 — supplier documentation conformance review (6 December 2026)
+
+- Built directly from v1.4.3; no files removed.
+- Reconciled the supplier identity report against the owner-supplied `justbuy-api-docs-all.txt` and the user's earlier acceptance of JUSTBUY/DATAPLUG. The manual explicitly identifies `https://api.dataplug.store/functions/v1` and documents the core API endpoints, Bearer auth and webhook signing contract.
+- Corrected misleading admin/UI/report wording: the API documentation is supplied and matches the adapter, while account activation, credentials, wallet, webhook and live delivery remain untested.
+- Kept the default-off owner acknowledgement gate and separate automatic-delivery gate.
+- Added `supplier-contract-doc-conformance-test.js`; included it in `npm run test:static`.
+- No live supplier request, purchase, Paystack transaction, OpenAI call or deployment was performed.
+
+## v1.4.3 — fail-closed supplier contract verification (6 December 2026)
+
+- Carried forward v1.4.2 without removing existing project files or features.
+- Added `DATAPLUG_API_CONTRACT_VERIFIED=false` by default. Supplier adapter calls require both the private API key and explicit contract verification; automatic delivery cannot be active without both.
+- Updated the admin supplier panel and readiness messaging to state that the public storefront host and adapter API host relationship is not independently verified.
+- Updated deployment preflight and regression tests to enforce the default-deny supplier gate.
+- Corrected the `.env.example` refund comment to the current 13-hour policy.
+- No live supplier request, purchase, payment, webhook registration, production deployment or production smoke test was performed.
+
+
+## Administrator-initiated refunds (v1.4.6)
+
+An owner administrator can initiate a full refund immediately from any verified paid order in the Orders section, without waiting for the automatic 13-hour eligibility threshold. The action requires a reason and a second confirmation, submits the exact full order amount to the original Paystack transaction, records a stable refund reference before the provider call, blocks duplicate refund records, notifies the customer, and keeps the status Processing until Paystack confirms completion. If the provider response is uncertain, the same reference must be reconciled; do not submit a second refund. This feature requires a working Paystack connection and does not establish that credentials, billing, or production payout are configured.
+
+
+## v1.4.6 — Administrator-initiated full refunds
+
+Owner administrators can issue a full refund immediately for any verified paid order, without waiting for the automatic 13-hour threshold. The action requires a reason and confirmation, submits the exact amount to the original Paystack transaction, prevents duplicate refunds, notifies the customer, and waits for provider confirmation before Completed. Full refunds only; live Paystack operation and production deployment remain unverified.
+
+
+
+## v1.4.9 — OpenAI deployment configuration
+
+Added `OPENAI_API_KEY` as a private, unsynchronised Render Blueprint environment variable and set `OPENAI_MODEL` to the same safe default used in `.env.example` (`gpt-4o-mini`). Added a regression test to prevent the Blueprint and environment example from drifting apart. This prepares configuration only: it does not supply a key, connect to the OpenAI API, verify billing, or prove a live AI request.
+
+## v1.4.8 — Feature visual presentation
+
+Added a separate visual layer for existing customer, agent, administrator, reporting, refund, support, security, backup, monitoring and Play Zone areas. This is a presentation-only change; it does not activate or verify integrations or business workflows. See `FEATURE-VISUAL-RELEASE-v1.4.8.md`.
+
+## v1.4.10 — Existing Render Free service; Blueprint removed
+- Removed the active `render.yaml` Blueprint and its Blueprint-specific test/documentation from the release surface.
+- Added an explicit Free-plan deployment guide and regression tests.
+- No paid Render plan, disk, or database is requested.
+- Production launch remains blocked until durable database storage and live integrations are independently verified.
+
+
+## v1.4.12 — OpenAI Responses API transport upgrade (2026-12-07)
+- Migrated the UADS AI assistant request from Chat Completions to the Responses API recommended for new projects.
+- Added stateless request setting (`store:false`), Responses output parsing, usage mapping, and clearer quota/rate/credential error handling.
+- Expanded mocked OpenAI tests.
+- No API key was added, no live API call was made, and no production service was changed.
+
+
+## v1.4.13 — Operations foundations and new ideas register (2026-12-07)
+
+Added `/health`, 30-minute stuck paid-order admin finding, conservative public static asset cache headers with ETag/Last-Modified, and regression checks. Registered all eight new owner-approved ideas with explicit implementation states and safety requirements. External backups, compression, first-run CSV setup, MoMo-priority checkout, network verification, and agent QR/status artwork remain planned/not connected.
+
+
+## v1.4.14 — encrypted off-site backup foundation (2026-12-07)
+- Added AES-256-GCM encrypted Google Drive backup upload with OAuth refresh, download-after-upload verification, authenticated decryption and source SHA-256 comparison.
+- Added admin-only manual backup and a bearer-token protected scheduled trigger endpoint. The daily schedule is supplied by an external scheduler, not an in-process timer, because Render Free may sleep.
+- Added configuration and key-recovery documentation; no credentials or keys are included.
+- Mocked provider flow and cryptographic tests pass. Live Drive connection, retention automation and separate production restore drill are not yet verified.
+
+
+## v1.4.15 — public static compression (2026-12-07)
+
+- Added native Node.js zlib compression middleware for eligible public static text assets, preferring Brotli then gzip based on `Accept-Encoding`.
+- Added `Vary: Accept-Encoding`, compressed content length, and removed the uncompressed strong ETag on compressed responses.
+- Explicitly bypasses APIs, private app shell, private/no-store/no-transform responses, range and HEAD requests, already encoded responses, non-text assets, small assets and bodies above 1 MiB.
+- No dependency added. Dedicated tests: 18/18 passed. Full Express HTTP/browser/Render performance tests not run; not deployed.
+
+
+## v1.4.16 — first-run setup checklist and CSV price import (2026-12-07)
+
+- Added owner-only first-run setup progress API and dashboard checklist.
+- Added CSV template download, preview, validation, and explicit confirmation for MTN, Telecel and AT catalogue prices.
+- CSV import is limited to 8 KB / 100 rows, checks duplicate rows and required codes, binds import to the exact previewed CSV SHA-256, and applies all rows atomically with SQLite rollback.
+- Preserved MTN stock/price alert behavior and agent-specific prices.
+- Tests: CSV parser 10/10; SQLite import/rollback 4/4; setup static 13/13.
+- Authenticated Express/browser runtime and production import remain untested; no GitHub or Render deployment.
+
+
+## v1.4.17 — Mobile Money-first checkout guidance (2026-12-07)
+- Added a customer-facing Mobile Money recommendation before redirecting to Paystack hosted checkout.
+- Does not force payment channels; customer selects Mobile Money only if Paystack offers it for that transaction.
+- Added PIN/OTP safety language, pending-payment duplicate-charge warning and HTTPS Paystack-host validation.
+- Focused static tests: 12/12 passed. Live channel capability, sandbox payment/webhook, browser runtime and deployment remain unverified.
+
+
+## v1.4.19 — Eight business-growth and trust features (7 December 2026)
+- Added Accra/Kumasi local SEO landing pages, public status page, customer delivery timeline page, opt-in-only 30-day win-back list, paid sales by hour/weekday analytics, campaign presets with disabled promo-code draft creation, monthly agent statements with CSV export, and agent mini-lessons with persistent completion badge.
+- Added admin/agent authenticated APIs and SQLite tables where required. Public status output is sanitized; win-back never sends messages; campaign promos remain disabled until reviewed.
+- 16/16 focused static checks passed. Full runtime/API/browser tests and Render deployment are still outstanding.
+
+
+## v1.4.21 — customer navigation and accessibility increment
+- Added a mobile-first five-item customer quick navigation and expandable More menu with links to existing customer information pages.
+- Replaced homepage agent directory exposure with Agent Login / Become an Agent entry points.
+- Added a plain-language six-step ordering guide and optional browser speech playback.
+- Added network-coloured bundle card presentation and clearer purchase wording; validity and restrictions are not invented.
+- Preserved v1.4.20 logo, theme and Daily Word additions.
+- Admin/agent full navigation inventory, server-side privacy tests and runtime/browser checks remain pending.
+
+
+## v1.4.22 — dashboard navigation completeness
+- Added direct admin navigation links to security and reporting sub-sections, including two-step login, password change, net profit, expenses, CSV export and recent activity.
+- Added the existing agent password/security section to the agent navigation.
+- Added focused dashboard navigation regression coverage.
+- No placeholder links were added for messaging or features that do not yet exist.
+
+## v1.4.23 — portal navigation search (2026-12-08)
+- Added section search to the administrator portal so authorised staff can quickly find existing pages such as orders, refunds, prices, reports and security.
+- Added section search to the agent portal for storefront, prices, sales, wallet, statements, lessons and support destinations.
+- Search filters only navigation links; it does not grant access or change server-side permissions. Clearing search restores the full menu.
+- Added accessible labels, live result counts and a focused regression test.
+- Browser/screen-reader runtime and deployment remain unverified.
+
+
+## v1.4.24 — consolidated launch completion audit (2026-12-08)
+- Added an evidence-based launch completion audit and mandatory acceptance gates.
+- Updated the master requirements register and completion register without removing prior requirements.
+- Static regression suite: 592 PASS, 0 FAIL.
+- SQLite suite: schema, growth, disputes and isolated backup/restore stages passed; runtime admin security stage blocked because `express` was unavailable after dependency installation timed out.
+- No payment, supplier, external messaging, GitHub or Render production operation was performed. Release remains not launch-cleared.
+
+## v1.4.25 — core-half verification milestone (2026-12-08)
+- Added an evidence-based report for the first operational half: admin, agent, customer checkout/tracking, refunds, finance and reliability foundations.
+- Updated package and lockfile versions to 1.4.25.
+- Confirmed the full static suite completes successfully. SQLite suite is partially blocked by missing Express after backup/restore checks passed; dependency installation timed out.
+- Messaging, admin-managed Daily Word scheduling, external payment/supplier verification and deployment remain explicitly outstanding.
+
+
+## v1.4.26 — six priority features build (2026-12-08)
+- Carried forward saved recipient numbers, agent flyer generation, 13-hour refund safeguards, daily sales reporting and customer in-app notifications from the verified v1.4.25 baseline.
+- Added native device share-sheet support for customer referral links and agent storefront links, with clipboard/prompt fallback.
+- Added administrator daily-sales CSV download. Export includes Africa/Accra timezone, collected payments, delivered revenue, pending paid orders, failed orders, refund requests and top bundles. It clearly labels refund request amounts as not confirmed payouts and neutralizes spreadsheet formula-leading cells.
+- Added focused six-feature regression coverage and updated package/lock versions.
+- Focused checks: six-priority 10/10; saved numbers 6/6; agent flyer 5/5; automatic refund 9/9; manual refund 10/10; server syntax passed. Full static and SQLite suite outcomes are recorded separately after execution.
+- External SMS/email/automated WhatsApp, live Paystack refunds, browser runtime and production deployment remain unverified/not connected.
+
+## Full 19-section master-plan audit addendum — 8 December 2026
+
+- Preserved the v1.4.26 application source baseline without deleting or rewriting existing feature code.
+- Added `UADS-MASTER-PLAN-19-SECTION-AUDIT-v1.4.28.md`, an evidence-based status matrix for all 19 owner-approved sections and a 30-item release checklist.
+- Added `master-plan-audit-test.js` and included it in the static test script.
+- Verification: v1.4.26 archive checksum and ZIP integrity verified; full static suite exit 0; five SQLite schema/SQL/backup/restore stages passed before Express-dependent runtime tests stopped because `express` was unavailable. Dependency installation timed out.
+- This increment is documentation/audit only. No payment, supplier, notification, external backup, browser/device, production or Render deployment integration was newly connected or tested. Not production-cleared; not deployed.
+
+## v1.4.28 — Private role-scoped messaging (2026-12-08)
+Added persistent customer/agent/admin in-app conversations, participant-scoped APIs, customer and agent inbox interfaces, administrator review/reply/close controls, atomic thread creation, read state, rate limits and a 4,000-character message cap. Agents can contact only customers with orders attributed to them. Customer order references are verified against the signed-in customer. The API does not return participant database IDs. Agent sign-out remains session-only and a static regression protects the stored password hash. Static suite: 661 PASS output lines, 0 FAIL; focused messaging static checks 18/18; messaging SQLite isolation test passed. Express HTTP tests remain blocked by unavailable local dependency and npm registry DNS. Automated external messaging is not connected. Not deployed.
+
+
+The same v1.4.28 package also adds administrator-managed Daily Word scheduling: SQLite persistence with one entry per Africa/Accra date, public daily lookup, admin create/edit/publish/hide UI, NIV default, 20-word excerpt cap and paraphrase support. Homepage uses the scheduled content first and a clearly labelled paraphrase fallback. Daily Word admin static checks pass 10/10 and its SQLite schedule/uniqueness/publication test passes. Content entry and browser/runtime testing remain pending.
+
+## v1.4.29 — 2026-12-08
+
+Restored the approved 12-game Play Zone collection, excluded IDs 18, 58 and 75, added ten local interactive games, added a selected-game regression test, and restored the missing safe `.env.example` file. Static suite: 667 PASS, 0 FAIL. Full runtime remains blocked by unavailable Express dependency; no deployment performed.
+
+
+## v1.4.32 — role-specific navigation patch (2026-12-08)
+
+Added the six required customer navigation destinations, the nine agent destinations, and the nine administrator destinations. Kept less-used sections in More, retained navigation search, and preserved existing anchor destinations. Added focused regression coverage. Source baseline is the recoverable v1.4.29 ZIP; historical v1.4.30/v1.4.31 binaries were not available, so the floating support launcher from v1.4.30 is not claimed as included. Static and runtime test outcomes and deployment limits are documented in `UADS-ROLE-SPECIFIC-NAVIGATION-RELEASE-v1.4.32-2026-12-08.md`. No GitHub push or Render deployment was made.
+
+## v1.4.33 — Navigation and support reconciliation (8 December 2026)
+- Restored customer floating Live Support and official WhatsApp channel shortcuts from recovered v1.4.30 source into the v1.4.32 role-navigation package.
+- Added a seven-check static regression test.
+- Full static suite: 699 PASS markers, exit 0. SQLite/runtime suite remains blocked at admin HTTP tests by missing Express. No browser E2E, external integration test, push or deployment claimed.
+
+
+## v1.4.34 — Customer navigation and agent refund visibility (8 December 2026)
+- Customer bottom navigation now exposes Buy Data, Track, Account, Agent, Help and More; Home remains in the header and secondary destinations remain in More.
+- Agent More adds Daily Word, Play Zone, storefront sharing and own-order refund status.
+- Added authenticated read-only `/api/agent/refunds`, scoped by the signed-in agent's `agent_id`; customer contact data and admin notes are excluded.
+- Focused tests: customer navigation 8/8, agent refund static 8/8, agent refund SQL tenant-isolation PASS. Full static suite: 723 PASS markers, exit 0.
+- SQLite suite passes through the new refund SQL test but stops at admin HTTP tests because Express is missing. Fresh npm ci failed with npm's Exit handler error. No browser E2E, external provider connection, push or deployment.
+
+
+## v1.4.35 — Agent notifications, admin content and messaging foundation (8 December 2026)
+
+Adds private persistent agent notifications (storefront order, support reply, withdrawal status and learning updates), admin controls for the approved 12 Play Zone games, editable agent lessons with preserved progress, and draft/published website content with scheduling. The Play Zone follows active-game settings. Adds SMS/SMTP/Meta WhatsApp environment-status checks and a local outbox, but external dispatch is intentionally disabled; no external message is sent. Supplier integration remains excluded. See `UADS-v1.4.35-RELEASE-REPORT-2026-12-08.md`. Runtime dependencies are not installed in this workspace; HTTP, browser/mobile and external provider tests remain open. No GitHub push or Render deployment.
+
+## v1.4.36 — Supplier Connection Centre
+- Added admin-only supplier relationship records, pipeline stages, network coverage, contact history, follow-up dates and verification checklist.
+- Kept direct network / authorised supplier priority; credentials remain outside the application database.
+- No supplier API connection or automated order delivery enabled.
+
+
+## v1.4.39 — Master consolidation
+
+Combined v1.4.35/v1.4.36 agent and supplier relationship features with v1.4.38 managed credential portals; unified supplier records; removed duplicate app sections/functions and duplicate server route declarations; added regression coverage. Not deployed; provider and runtime tests still required.
+
+## v1.4.41 — Official UADS eight-colour palette
+- Added the shared official brand palette stylesheet to every public HTML page.
+- Applied red, pink, orange, green, white, yellow, blue and gold with semantic use and contrast-conscious text.
+- Added theme regression checks covering every public HTML page.
+
+## v1.4.42 — Floating OpenAI assistant
+- Added a persistent Ask OpenAI floating launcher and compact chat panel to authenticated customer, agent and admin dashboards.
+- Kept each role on its existing protected server endpoint; no browser-side secret key.
+- Added mobile positioning, accessible controls, privacy warning and static regression test.
+- Live OpenAI connection and deployment remain unverified.

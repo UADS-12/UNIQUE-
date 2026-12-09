@@ -1,0 +1,10 @@
+const fs=require('node:fs');const assert=require('node:assert/strict');
+const server=fs.readFileSync('server.js','utf8'),agent=fs.readFileSync('public/agent-dashboard.html','utf8'),admin=fs.readFileSync('public/admin-content.html','utf8'),games=fs.readFileSync('public/play-games.html','utf8'),app=fs.readFileSync('public/app.html','utf8');
+for(const x of ['agent_notifications','notifyAgent','/api/agent/notifications','/api/agent/notifications/:id/read','/api/agent/notifications/read-all'])assert(server.includes(x),`missing agent notifications: ${x}`);
+assert.match(server,/WHERE agent_id=\? ORDER BY created_at DESC/);assert.match(server,/WHERE id=\? AND agent_id=\?/);
+for(const x of ['uads_play_games','uads_agent_lessons','uads_website_content','uads_message_outbox','/api/admin/content/games','/api/admin/content/lessons','/api/admin/content/pages','/api/admin/messaging/config','/api/admin/messaging/queue-test'])assert(server.includes(x),`missing admin/content route: ${x}`);
+assert.match(server,/Only the 12 approved UADS games/);assert.match(server,/externalSendingEnabled:false/);assert.match(server,/provider_not_configured/);assert.match(server,/No external message was sent/);
+assert.match(agent,/agent-notifications/);assert.match(agent,/loadAgentNotifications/);assert.match(admin,/Play Zone — approved games/);assert.match(admin,/Agent learning content/);assert.match(admin,/Website content/);assert.match(admin,/External messaging setup/);assert.match(fs.readFileSync('public/content.html','utf8'),/textContent=x.body/);assert.match(app,/admin-content\.html/);
+for(const id of [16,6,29,66,33,38,22,86,87,92,93,110])assert(games.includes(`data-game-id="${id}"`),`game card ${id} missing`);
+assert.match(games,/api\/public\/play-games/);assert.match(games,/DISABLED_GAMES/);
+console.log('PASS v1.4.35 agent notification, admin content, and provider-ready messaging regression checks');
