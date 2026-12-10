@@ -4,7 +4,7 @@ const app=fs.readFileSync('public/app.html','utf8'),agent=fs.readFileSync('publi
 const checks=[
  ['customer/admin portal loads floating OpenAI widget assets',app.includes('/uads-floating-ai.css')&&app.includes('/uads-floating-ai.js')],
  ['agent portal loads floating OpenAI widget assets',agent.includes('/uads-floating-ai.css')&&agent.includes('/uads-floating-ai.js')],
- ['floating launcher is clearly labelled Ask OpenAI',js.includes('Ask OpenAI')&&js.includes('aria-expanded')],
+ ['floating launcher is clearly labelled EXCELLENT',js.includes('<span>EXCELLENT</span>')&&js.includes('aria-expanded')],
  ['customer, agent and admin use their own protected assistant routes',js.includes("endpoint:'/api/ai/customer'")&&js.includes("endpoint:'/api/agent/ai'")&&js.includes("endpoint:'/api/admin/ai'")],
  ['role authentication is checked before showing the floating assistant',js.includes("check:'/api/me'")&&js.includes("check:'/api/agent/me'")&&js.includes("check:'/api/admin/stats'")],
  ['messages are posted to server endpoints and API key is not placed in browser code',js.includes('fetch(url')&&!/OPENAI_API_KEY|sk-[A-Za-z0-9]{12}/.test(js)],

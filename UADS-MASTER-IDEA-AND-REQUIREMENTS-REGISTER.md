@@ -295,3 +295,6 @@ The private messaging foundation is now built in source. Customers can open supp
 - Administrator navigation: Overview, Orders, Customers, Agents, Finance, Suppliers, Support, Reports, Settings.
 - Additional lower-frequency features remain reachable under More. Role-specific navigation is implemented in the v1.4.32 working source and covered by regression tests. This does not prove role authorization end-to-end; server/API/database tests and browser/device acceptance remain required.
 - Baseline caveat: source was recovered from v1.4.29; the historical v1.4.30 and v1.4.31 binaries were unavailable. Reconcile the v1.4.30 floating support launcher before merging into the newest complete release.
+
+## Implemented in v1.4.43 — Agent announcements
+Agents can publish announcements directly to customers with orders attributed to their storefront. They can edit, schedule, pin within their customer announcement area, hide, and remove their own announcements. Customers only see notices from agent storefronts connected to their own orders. Admin oversight is for misuse (restrict, restore restricted, remove, or suspend the agent), not routine pre-approval. Agent announcements never become UADS-wide homepage announcements.

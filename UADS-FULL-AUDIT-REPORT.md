@@ -226,3 +226,10 @@ Supplier record duplication was removed at the data-model/API level by migrating
 - SQLite suite passed supplier directory schema, integration schema, growth, dispute and backup/restore smoke stages, then stopped at `admin-security-test.js` because Express is not installed. Offline dependency installation could not complete because `wrappy@1.0.2` is not in the local npm cache.
 - No Paystack/OpenAI/supplier credentials were supplied; no real provider request, payment, refund, delivery, GitHub push or deployment was performed.
 - **Release remains a development source candidate, not production-cleared.**
+
+# UADS Full Project Audit Addendum — 9 December 2026 (v1.4.51)
+
+- Implemented two catalogue pricing modes: Normal Price and Percentage Markup. The markup calculation is applied server-side to the UADS base/reference price, rounded to two decimal places.
+- Public catalogue prices, new order quotes, promo quotes and price alerts use the calculated customer price. New orders preserve base and selling-price snapshots; historical order records are not recalculated.
+- Focused pricing checks passed 12/12. The full static regression suite is being used for release verification. HTTP/SQLite integration and live checkout are not claimed unless separately verified.
+- Source ZIP only. Not deployed and not production-cleared.
