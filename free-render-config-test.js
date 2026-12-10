@@ -3,7 +3,7 @@ const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
 const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
 const guide=fs.readFileSync('FREE-RENDER-DEPLOYMENT-v1.4.10.md','utf8');
 const checks=[
- ['release version is 1.4.42',pkg.version==='1.4.42'],
+ ['release version is 1.4.69',pkg.version==='1.4.69'],
  ['lockfile matches release version',lock.version===pkg.version&&lock.packages[''].version===pkg.version],
  ['no Render Blueprint is present',!fs.existsSync('render.yaml')],
  ['guide explicitly retains the Free service',guide.includes('Free plan')],

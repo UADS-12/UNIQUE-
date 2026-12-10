@@ -1,13 +1,13 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const server=fs.readFileSync('server.js','utf8'),app=fs.readFileSync('public/app.html','utf8'),home=fs.readFileSync('public/index.html','utf8');
+const server=fs.readFileSync('server.js','utf8'),settlement=fs.readFileSync('paystack-settlement-guard.js','utf8'),app=fs.readFileSync('public/app.html','utf8'),home=fs.readFileSync('public/index.html','utf8');
 const checks=[
  ['modern timestamped Paystack webhook signature is supported',/paystackWebhook\.verify/.test(server)&&/PAYSTACK_WEBHOOK_SECRET/.test(server)],
  ['live health monitoring warns when webhook signing secret is not migrated',/paystack-webhook-secret-missing/.test(server)],
  ['Paystack live mode is explicitly gated',/PAYSTACK_LIVE_ENABLED/.test(fs.readFileSync('paystack-config.js','utf8'))],
  ['Paystack production requires live key and production environment',/live&&nodeEnv==='production'&&liveEnabled/.test(fs.readFileSync('paystack-config.js','utf8'))],
- ['payment amount and GHS currency are verified',/tx\.currency!=='GHS'.*Math\.round\(o\.amount\*100\)/.test(server)],
- ['payment environment domain is matched',/tx\.domain&&tx\.domain!==paystackStatus\(\)\.mode/.test(server)],
+ ['payment amount and GHS currency are verified',/tx\.currency/.test(settlement)&&/received!==expected/.test(settlement)&&/recorded!==expected/.test(settlement)],
+ ['payment environment domain is matched',/tx\.domain/.test(settlement)&&/mode/.test(settlement)&&/environment does not match/.test(settlement)],
  ['admin can reconcile pending payments',/api\/admin\/payments\/reconcile/.test(server)],
  ['automatic refund payouts require explicit live-production enablement',/PAYSTACK_AUTO_REFUNDS_ENABLED/.test(server)&&/paystackStatus\(\)\.mode!=='live'/.test(server)],
  ['refund requests use a stable provider reference',/reference:refundRef/.test(server)],

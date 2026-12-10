@@ -4,7 +4,7 @@ const audit=fs.readFileSync('LAUNCH-COMPLETION-AUDIT-v1.4.24-2026-12-08.md','utf
 const master=fs.readFileSync('UADS-MASTER-IDEA-AND-REQUIREMENTS-REGISTER.md','utf8');
 const completion=fs.readFileSync('UADS-COMPLETION-REGISTER.md','utf8');
 const checks=[
- ['package version is 1.4.42',pkg.version==='1.4.42'],
+ ['package version is 1.4.69',pkg.version==='1.4.69'],
  ['audit records the 803-pass static result',audit.includes('803 PASS output lines')],
  ['audit records the missing Express runtime blocker',audit.includes('Cannot find module \'express\'')],
  ['role-scoped messaging remains explicitly outstanding',audit.includes('Role-scoped messaging')&&audit.includes('not implemented as a complete messaging product')],

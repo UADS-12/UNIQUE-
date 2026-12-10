@@ -9,5 +9,5 @@ for(const id of ['bundles','track','admin-orders','admin-refunds','admin-support
 check(css.includes('prefers-reduced-motion:reduce'),'reduced-motion accessibility rule exists');
 check(css.includes('--uads-blue')&&css.includes('--uads-gold')&&css.includes('--uads-red')&&css.includes('--uads-pink')&&css.includes('--uads-orange')&&css.includes('--uads-green')&&css.includes('--uads-yellow'),'approved eight-colour design tokens exist');
 const pkg=require('./package.json'), lock=require('./package-lock.json');
-check(pkg.version==='1.4.42'&&lock.version==='1.4.42'&&lock.packages[''].version==='1.4.42','package and lock versions aligned at 1.4.42');
+check(pkg.version==='1.4.69'&&lock.version==='1.4.69'&&lock.packages[''].version==='1.4.69','package and lock versions aligned at 1.4.69');
 process.exitCode=fail?1:0;

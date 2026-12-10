@@ -3,6 +3,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const home=fs.readFileSync('public/index.html','utf8'),app=fs.readFileSync('public/app.html','utf8'),server=fs.readFileSync('server.js','utf8');
 const checks=[
  ['homepage provides floating support and official channel shortcuts',home.includes('uads-floating-support')&&home.includes('https://whatsapp.com/channel/0029VbEEE8QCBtxKWb3Bv82s')],
+ ['floating support stays above the announcement backdrop and remains tappable',/\.uads-floating-support\{position:fixed;z-index:100;/.test(home)&&/\.announcement-popover-backdrop\{position:fixed;inset:0;z-index:90;/.test(home)],
  ['account floating support is rendered after customer authentication',/function renderCustomerFloatingSupport\(\)/.test(app)&&/renderCustomerFloatingSupport\(\);\s*app\.innerHTML/.test(app)],
  ['live support opens the existing private Messages tab',/tab='messages';dash\(\)/.test(app)],
  ['account launcher links only to the official public WhatsApp channel',app.includes('https://whatsapp.com/channel/0029VbEEE8QCBtxKWb3Bv82s')],

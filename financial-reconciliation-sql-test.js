@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {DatabaseSync}=require('node:sqlite');
+const ledger=require('./financial-ledger');
+const db=new DatabaseSync(':memory:');
+db.exec(`CREATE TABLE customers(id TEXT PRIMARY KEY);CREATE TABLE orders(id TEXT PRIMARY KEY,ref TEXT,customer_id TEXT,amount REAL,payment_status TEXT,delivery_status TEXT,delivered_at TEXT);CREATE TABLE payments(reference TEXT,order_id TEXT,amount REAL,status TEXT,created_at TEXT,payer_customer_id TEXT);CREATE TABLE refunds(refund_ref TEXT,order_id TEXT,status TEXT,updated_at TEXT);CREATE TABLE agent_auto_refunds(refund_reference TEXT,order_id TEXT,amount REAL,payment_reference TEXT,status TEXT,updated_at TEXT);`);
+ledger.ensure(db);
+db.exec("INSERT INTO customers VALUES('c1');INSERT INTO orders VALUES('o1','UADS-1','c1',12,'Paid','Delivered','2026-12-09T10:00:00Z');INSERT INTO payments VALUES('PAY-1','o1',12,'Paid','2026-12-09T09:00:00Z','c1');INSERT INTO refunds VALUES('RF-1','o1','Completed','2026-12-09T11:00:00Z');INSERT INTO agent_auto_refunds VALUES('AR-1','o1',12,'PAY-1','Completed','2026-12-09T11:00:00Z');");
+const missingPayments=db.prepare("SELECT p.reference FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.status='Paid' AND NOT EXISTS(SELECT 1 FROM financial_ledger l WHERE l.source_reference='PAYMENT:'||p.reference)").all();
+const missingDeliveries=db.prepare("SELECT o.ref FROM orders o WHERE o.payment_status='Paid' AND o.delivery_status='Delivered' AND NOT EXISTS(SELECT 1 FROM financial_ledger l WHERE l.source_reference='DELIVERY:'||o.ref)").all();
+const missingAutoRefunds=db.prepare("SELECT r.refund_reference FROM agent_auto_refunds r JOIN orders o ON o.id=r.order_id WHERE r.status='Completed' AND r.refund_reference IS NOT NULL AND NOT EXISTS(SELECT 1 FROM financial_ledger l WHERE l.source_reference='REFUND:'||r.refund_reference)").all();
+const missingManualRefunds=db.prepare("SELECT r.refund_ref FROM refunds r JOIN orders o ON o.id=r.order_id LEFT JOIN payments p ON p.order_id=o.id AND p.status='Paid' WHERE r.status='Completed' AND NOT EXISTS(SELECT 1 FROM financial_ledger l WHERE l.source_reference='REFUND:'||r.refund_ref)").all();
+assert.equal(missingPayments.length,1);assert.equal(missingDeliveries.length,1);assert.equal(missingAutoRefunds.length,1);assert.equal(missingManualRefunds.length,1);
+const payerGaps=db.prepare("SELECT p.reference FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.status='Paid' AND (p.payer_customer_id IS NULL OR p.payer_customer_id<>o.customer_id)").all();assert.equal(payerGaps.length,0);
+console.log('5/5 financial reconciliation SQL checks passed');

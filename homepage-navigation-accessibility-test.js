@@ -17,6 +17,6 @@ check(html.includes('id="listenGuide"')&&html.includes('SpeechSynthesisUtterance
 check(html.includes('network-${String(p.network')&&html.includes('Buy now')&&html.includes('Validity and recipient restrictions: shown at checkout when confirmed'),'bundle cards show network-specific design, prominent size/price and no invented validity');
 check(html.includes('id="dailyWordPopup"')&&html.includes('dailyWordOfGod')&&html.includes('dailyLink.addEventListener'),'daily word pop-up from v1.4.20 remains present and can be reopened from More');
 check(css.includes('.uads-bottom-nav')&&css.includes('.more-nav-panel')&&css.includes(':focus-visible')&&css.includes('prefers-reduced-motion'),'navigation and accessibility styles include keyboard focus and reduced-motion handling');
-check(pkg.version==='1.4.42'&&pkg.scripts['test:static'].includes('homepage-navigation-accessibility-test.js'),'version and static test suite are updated');
+check(pkg.version==='1.4.69'&&pkg.scripts['test:static'].includes('homepage-navigation-accessibility-test.js'),'version and static test suite are updated');
 console.log(`Homepage navigation/accessibility checks: ${pass} PASS, ${fail} FAIL`);
 process.exitCode=fail?1:0;

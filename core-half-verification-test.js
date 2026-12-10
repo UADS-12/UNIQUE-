@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const p=JSON.parse(fs.readFileSync('package.json','utf8'));
 const checks=[
- ['release version is 1.4.42',p.version==='1.4.42'],
+ ['release version is 1.4.69',p.version==='1.4.69'],
  ['six-feature build report is included',fs.existsSync('UADS-SIX-FEATURE-BUILD-v1.4.26-2026-12-08.md')],
  ['admin portal and access regression tests are present',['admin-portal-static-test.js','admin-role-gate-static-test.js','admin-route-guard-test.js'].every(fs.existsSync)],
  ['agent operations regression tests are present',['agent-portal-static-test.js','agent-network-pricing-test.js','agent-withdrawal-static-test.js'].every(fs.existsSync)],
