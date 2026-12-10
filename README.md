@@ -260,3 +260,103 @@ Adds an administrator-only supplier relationship pipeline in Admin → Suppliers
 ## v1.4.39 consolidated source candidate
 
 The v1.4.39 source consolidates v1.4.35–v1.4.38 work, unifies supplier relationship and connection records, and restores the Paystack/OpenAI admin credential portals. It is not deployed or production-cleared. See `UADS-v1.4.39-MASTER-CONSOLIDATION-REPORT-2026-12-08.md` and `UADS-MASTER-PLAN-19-SECTION-AUDIT-v1.4.39.md`.
+
+
+## v1.4.47 — Admin hamburger navigation
+Adds a circular three-line hamburger menu to the authenticated administrator dashboard. Existing admin sections, More links and section search are preserved inside a compact scrollable menu, allowing direct navigation without long-page scrolling. Navigation-only change; no business or transaction logic changed. Not deployed; real-device check remains required. See `UADS-ADMIN-HAMBURGER-NAVIGATION-RELEASE-v1.4.47-2026-12-09.md`.
+
+
+## v1.4.50 — UADS business withdrawal security scaffold (9 December 2026)
+- Added a separate business withdrawal request register and business-wallet ledger schema for future verified entries. Supports Paystack direct settlement and UADS business wallet as recorded sources, plus bank and Mobile Money destination details.
+- Owner-only controls; requester cannot approve their own request; approval requires a different owner account and a fresh authenticator code. Requests, approvals, rejections and provider evidence are audited.
+- Manually entered provider references remain unverified; no manual completion route or live transfer integration is included. The business-wallet balance remains unavailable until independently verified. Customer and agent funds are excluded.
+- Added static and HTTP/SQLite regression tests. Static test passed 12/12. HTTP/SQLite integration and full regression suites remain unverified because dependencies could not be installed in this workspace. Not deployed. See `UADS-BUSINESS-WITHDRAWAL-SECURITY-v1.4.50-2026-12-09.md`.
+
+## Current source release — v1.4.51 (9 December 2026)
+The current working ZIP is v1.4.51 and adds administrator-selectable Normal Price and Percentage Markup catalogue pricing. In Percentage Markup mode, the entered UADS base price is multiplied by `1 + markup/100`; the resulting customer price is rounded to two decimal places. New orders retain base-price and selling-price snapshots, and existing orders are not rewritten. This ZIP is not deployed; see `UADS-PRICING-METHOD-RELEASE-v1.4.51-2026-12-09.md`.
+
+
+## v1.4.52 — EXCELLENT assistant branding (9 December 2026)
+The UADS AI assistant display name is EXCELLENT across customer, agent and admin interfaces. OpenAI remains the underlying provider; protected endpoints, credential handling and transaction restrictions are unchanged. See `UADS-EXCELLENT-ASSISTANT-BRANDING-v1.4.52-2026-12-09.md`. This release is not deployed.
+
+## v1.4.53 — Official UADS customer support email (9 December 2026)
+The official customer support address is amlalojonas18@gmail.com. It is the default server setting, appears as a clickable contact on the public homepage and Help Centre, and is also shown on agent storefronts. Admins retain the ability to edit the support email. This package does not connect an inbox or send email automatically; it is not deployed.
+
+
+## v1.4.54 — Evidence-based transaction status and progress (9 December 2026)
+- Added shared smart status indicators and an expandable four-stage order progress tracker to customer, agent and administrator order views, plus public delivery tracking.
+- Green completion ticks are evidence-gated: payment requires Paid plus `payment_confirmed_at`; delivery requires Delivered plus `delivered_at`. A success-like status without its confirmation timestamp is shown as “Confirmation is missing”, never green.
+- Pending, processing, failed/rejected and missing-confirmation states remain visually distinct. The UI derives each view from current server-returned status, so a later failed/reversed status removes the success tick on refresh.
+- This is a presentation/progress update using existing server fields. It does not create a supplier integration, independently validate network delivery, or add new refund/withdrawal provider confirmations. Not deployed.
+
+
+## v1.4.55 — Flexible catalogue stage 1 (2026-12-09)
+Added canonical administrator-managed networks and free-form bundle records. This is a backend foundation only; public catalogue, checkout and agent migration are subsequent stages. No automatic supplier fulfilment is enabled.
+
+
+## v1.4.56 — Flexible catalogue stage 2 (2026-12-09)
+Added the administrator-facing Flexible Catalogue Manager for creating networks and custom bundle sizes, setting prices, and activating/deactivating catalogue entries. Public catalogue, checkout and agent migrations remain subsequent stages.
+
+
+## v1.4.57 — Payment process stage 1: Paystack webhook credential hardening (9 December 2026)
+The Paystack webhook now uses the credential-store-aware signing-secret accessor, ensuring encrypted admin-managed webhook credentials are honoured. Added a regression test. Existing transaction verification and duplicate-settlement safeguards remain unchanged. No live payment was made; not deployed.
+
+### v1.4.58 Payment settlement safeguards
+Paystack settlement now checks the provider transaction against the exact payment record and eligible order before marking an order paid. Conflicting successful charges are held for administrator review rather than dispatching data. This release has not been deployed or live-tested.
+
+
+## v1.4.59 — Verified financial ledger
+- Added an append-only double-entry GHS journal for verified Paystack payments, confirmed deliveries, agent earnings payable and provider-confirmed refunds.
+- Added an authenticated read-only financial ledger/reconciliation endpoint.
+- No live transfers, payout integration, supplier costs or historical auto-backfill were enabled.
+
+## v1.4.60 — Refund and financial reconciliation
+The release captures the authenticated checkout payer, checks Paystack refund reference/currency/amount before completion, posts confirmed refunds atomically to the append-only ledger, and adds an administrator-only reconciliation report. Third-party payer checkout is not yet supported. Not deployed.
+
+
+## v1.4.61 — Supplier cost and agent earnings reconciliation
+- Added an administrator-only, evidence-referenced supplier cost register for paid and delivered orders.
+- Added agent earned, admin-recorded withdrawal and pending/reserved balance reconciliation.
+- Kept manually entered costs and admin-marked withdrawals clearly distinguished from provider-confirmed activity.
+- No live supplier purchases or money transfers are initiated.
+
+## v1.4.62 — Consolidated financial reports and audit trail
+
+Added an administrator-only date-filtered financial report covering confirmed payment journal totals, delivered sales revenue, agent earnings payable, refunds, recorded supplier costs, operating expenses, manually recorded payment fees, withdrawal records, daily journal activity and financial audit events. Added checks for missing journal postings and unbalanced events. Bank cash available, provider-verified fees and net profit remain explicitly unknown rather than inferred. This is a management report, not an audited statement; no live money movement was added.
+
+
+## v1.4.63 — Secure withdrawal workflow stage 7 (10 December 2026)
+Added owner-only, TOTP-protected one-use administrator invitations with 24-hour expiry and revocation. Invitees receive full owner-level access, explicitly disclosed; no least-privilege finance role exists yet. Added a separate TOTP-protected Processing transition requiring an administrator different from the approver. Provider evidence is restricted to the processing administrator and remains unverified; no manual Completed action or live transfer exists. Not deployed.
+
+
+## v1.4.64 — Money process stage 8: provider-confirmed withdrawals (10 December 2026)
+Added read-only Paystack transfer verification for agent payouts and UADS business-wallet withdrawals. Verification checks exact reference, success status, GHS amount, recipient name and account/mobile number. Removed manual agent Mark paid; a distinct administrator with fresh TOTP must verify after separate approval and processing. Provider references are globally unique and agent payout audit history is retained. No transfer initiation or live payout is enabled. Paystack direct settlements are excluded from the transfer endpoint and require separate settlement reconciliation. Not deployed.
+
+
+## v1.4.65 — Paystack settlement reconciliation
+- Added an administrator-only, read-only Paystack settlement list and transaction reconciliation screen.
+- Matches provider settlement transaction references against local paid payments using exact amount, GHS currency and test/live environment.
+- Saves provider snapshots separately from the financial ledger; does not infer bank cash, create withdrawal availability or initiate transfers.
+- Reconciliation supports up to 1,000 transactions per request and flags truncation.
+- See `UADS-MONEY-PROCESS-STAGE9-PAYSTACK-SETTLEMENT-RECONCILIATION-v1.4.65-2026-12-10.md`.
+- Not deployed; live provider round-trip not performed.
+
+## v1.4.66 finance exception review
+- Admin Finance includes a persistent review queue for mismatches found during Paystack settlement reconciliation.
+- Queue status and notes are administrative review metadata only; no financial record or available balance is changed.
+
+
+## v1.4.67 backend integration readiness
+
+- Added production-SQL database integration coverage for the finance exception review queue (10 assertions).
+- Full HTTP/API integration remains blocked because Express could not be installed in the build environment. No live payment calls or deployment.
+
+## v1.4.68 API integration readiness
+
+- Added `npm run test:api-readiness` to check package/lock consistency, required finance API route mounting and runtime dependency availability.
+- Structural checks passed; actual HTTP integration remains BLOCKED because Express and bcryptjs could not be installed in this build environment. The dependency install attempt timed out. Run `npm ci` before API integration testing.
+- No live payment calls or deployment.
+
+### v1.4.69 — Hosted CI workflow
+
+Added a GitHub Actions workflow to install exact locked dependencies, run the API readiness check and execute the full test suite on push and pull request. The workflow has not been pushed or run on GitHub; Express-backed API integration remains unverified in this isolated workspace.

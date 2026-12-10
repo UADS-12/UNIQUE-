@@ -7,7 +7,7 @@ const checks=[
  ['qualifying price alerts create customer in-app notifications',/Your data price alert was reached/.test(route)&&/notify\(w.customer_id/.test(route)],
  ['price alerts are deactivated after notification to prevent repeats',/UPDATE price_alerts SET active=0 WHERE gb=\? AND active=1 AND target_price>=\?/.test(route)],
  ['admin update reports the number of price alerts notified',/priceAlertsNotified/.test(route)],
- ['new alert immediately checks the current catalogue price',/Number\(p.price\)<=target/.test(create)],
+ ['new alert immediately checks the calculated customer price',/Number\(currentPrice\)<=target/.test(create)&&/customerPrice\(p.price\)/.test(create)],
  ['already-reached target creates an in-app notification',/Your data price alert is already reached/.test(create)&&/notify\(req.user.id/.test(create)],
  ['already-reached alert is closed to prevent duplicate notification',/UPDATE price_alerts SET active=0 WHERE customer_id=\? AND gb=\?/.test(create)],
  ['response distinguishes immediate trigger from waiting alert',/triggered:true/.test(create)&&/triggered:false/.test(create)]

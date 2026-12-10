@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {validateRefund}=require('./paystack-refund-guard');
+const base={status:'processed',reference:'RF-123',amount:500,currency:'GHS',transaction:{reference:'PAY-123'}};
+assert.equal(validateRefund({refund:base,expectedReference:'RF-123',expectedPaymentReference:'PAY-123',expectedAmount:5}).ok,true);
+assert.equal(validateRefund({refund:{...base,amount:1200},expectedReference:'RF-123',expectedPaymentReference:'PAY-123',expectedAmount:5}).ok,false);
+assert.match(validateRefund({refund:{...base,reference:'OTHER'},expectedReference:'RF-123',expectedPaymentReference:'PAY-123',expectedAmount:5}).reason,/reference/);
+assert.match(validateRefund({refund:{...base,currency:'USD'},expectedReference:'RF-123',expectedPaymentReference:'PAY-123',expectedAmount:5}).reason,/currency/);
+assert.match(validateRefund({refund:{...base,transaction:{reference:'PAY-OTHER'}},expectedReference:'RF-123',expectedPaymentReference:'PAY-123',expectedAmount:5}).reason,/different original payment/);
+assert.equal(validateRefund({refund:{...base,status:'processing'},expectedReference:'RF-123',expectedPaymentReference:'PAY-123',expectedAmount:5}).ok,false);
+assert.equal(validateRefund({refund:{...base,transaction:undefined},expectedReference:'RF-123',expectedPaymentReference:'PAY-123',expectedAmount:5}).ok,true,'transaction ref may be omitted by provider response; lookup is still bound to the refund reference');
+console.log('7/7 Paystack refund guard checks passed');

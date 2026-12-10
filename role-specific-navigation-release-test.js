@@ -13,12 +13,13 @@ const checks=[
  ['customer account area has the same six destinations',['Home','Buy Data','Track','Account','News','Help'].every(x=>accountNav.includes('>'+x+'</a>'))],
  ['agent dashboard has nine primary destinations',['Overview','My Sales','Customers','Earnings','Withdrawals','Storefront','Messages','Learning','Statements'].every(x=>agentNav.includes('>'+x+'</a>'))],
  ['administrator dashboard has nine primary destinations',['Overview','Orders','Customers','Agents','Finance','Suppliers','Support','Reports','Settings'].every(x=>adminNav.includes('>'+x+'</a>'))],
- ['administrator secondary tools remain accessible under More',adminNav.includes('<summary>More</summary>')&&(adminNav.match(/href="#admin-/g)||[]).length===31],
- ['agent secondary tools remain accessible under More',agentNav.includes('<summary>More</summary>')&&['agent-orders','agent-history','agent-prices','agent-flyer','agent-security'].every(x=>agentNav.includes('href="#'+x+'"'))],
+ ['administrator menu exposes all 31 destinations as direct links',!adminNav.includes('<summary>More</summary>')&&(adminNav.match(/<a href=/g)||[]).length===31],
+ ['agent hamburger menu exposes all 22 destinations as direct links',!agentNav.includes('<summary>More</summary>')&&(agentNav.match(/<a href=/g)||[]).length===22&&['agent-orders','agent-history','agent-prices','agent-flyer','agent-security','agent-notifications','agent-announcements','agent-ai','agent-refunds','agent-storefront-sharing'].every(x=>agentNav.includes('href="#'+x+'"'))],
+ ['agent hamburger menu has circular icon, searchable panel and close-on-selection',agent.includes('class="agent-menu"')&&agent.includes('agent-menu-icon')&&agent.includes('agent-menu-panel')&&agent.includes("document.querySelector('.agent-menu').open=false")],
  ['agent withdrawal destination exists',agent.includes('id="agent-withdrawals"')],
  ['agent private messages, lessons and statements remain wired',agent.includes('id="agent-private-messages"')&&agent.includes('id="agent-learning"')&&agent.includes('id="agent-statements"')],
  ['customer and agent menus do not expose administrator section destinations',!customerNav.includes('admin-')&&!agentNav.includes('admin-')],
- ['release version and navigation tests are wired',pkg.version==='1.4.42'&&pkg.scripts['test:static'].includes('role-specific-navigation-release-test.js')]
+ ['release version and navigation tests are wired',pkg.version==='1.4.69'&&pkg.scripts['test:static'].includes('role-specific-navigation-release-test.js')]
 ];
 let fail=0;for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)fail++}
 console.log(`Role-specific navigation release checks: ${checks.length-fail}/${checks.length} PASS`);process.exitCode=fail?1:0;

@@ -10,7 +10,7 @@ const checks=[
  ['daily report CSV includes Ghana timezone and refund-request disclaimer',a.includes('downloadUadsDailyReport')&&a.includes('Africa/Accra (GMT)')&&a.includes('not confirmed payouts')&&a.includes('uadsCsvCell')],
  ['customer in-app notifications support read state and private ownership',/api\/notifications',auth\('customer'\)/.test(s)&&/WHERE customer_id=\?/.test(s)&&a.includes('async notes()')],
  ['external SMS/email/WhatsApp delivery is not falsely claimed',a.includes('SMS, email and automated WhatsApp delivery are not connected.')],
- ['package and lockfile are version-aligned',pkg.version==='1.4.42'&&JSON.parse(fs.readFileSync('package-lock.json','utf8')).version==='1.4.42']
+ ['package and lockfile are version-aligned',pkg.version==='1.4.69'&&JSON.parse(fs.readFileSync('package-lock.json','utf8')).version==='1.4.69']
 ];
 for(const [name,ok] of checks){assert.ok(ok,name);console.log('PASS',name)}
 console.log(`${checks.length}/${checks.length} six-priority feature checks passed`);

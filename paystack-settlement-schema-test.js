@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {DatabaseSync}=require('node:sqlite');
+const db=new DatabaseSync(':memory:');
+db.exec(`PRAGMA foreign_keys=ON;
+CREATE TABLE uads_paystack_settlements(settlement_id TEXT PRIMARY KEY,provider_status TEXT NOT NULL,currency TEXT NOT NULL,domain TEXT NOT NULL,domain_matches INTEGER NOT NULL DEFAULT 0,total_amount_minor INTEGER,effective_amount_minor INTEGER,total_fees_minor INTEGER,total_processed_minor INTEGER,settlement_date TEXT,fetched_at TEXT NOT NULL);
+CREATE TABLE uads_paystack_settlement_items(settlement_id TEXT NOT NULL REFERENCES uads_paystack_settlements(settlement_id),provider_transaction_id TEXT NOT NULL DEFAULT '',reference TEXT NOT NULL,amount_minor INTEGER,fees_minor INTEGER,currency TEXT NOT NULL,provider_status TEXT NOT NULL,domain TEXT NOT NULL,match_status TEXT NOT NULL,fetched_at TEXT NOT NULL,PRIMARY KEY(settlement_id,reference));`);
+db.prepare('INSERT INTO uads_paystack_settlements(settlement_id,provider_status,currency,domain,fetched_at) VALUES(?,?,?,?,?)').run('101','success','GHS','live','2026-12-10T00:00:00Z');
+db.prepare('INSERT INTO uads_paystack_settlement_items(settlement_id,reference,currency,provider_status,domain,match_status,fetched_at) VALUES(?,?,?,?,?,?,?)').run('101','PAY-1','GHS','success','live','MATCHED','2026-12-10T00:00:00Z');
+assert.throws(()=>db.prepare('INSERT INTO uads_paystack_settlement_items(settlement_id,reference,currency,provider_status,domain,match_status,fetched_at) VALUES(?,?,?,?,?,?,?)').run('missing','PAY-2','GHS','success','live','MATCHED','2026-12-10T00:00:00Z'));
+assert.throws(()=>db.prepare('INSERT INTO uads_paystack_settlement_items(settlement_id,reference,currency,provider_status,domain,match_status,fetched_at) VALUES(?,?,?,?,?,?,?)').run('101','PAY-1','GHS','success','live','MATCHED','2026-12-10T00:00:01Z'));
+assert.equal(db.prepare('SELECT COUNT(*) n FROM uads_paystack_settlement_items').get().n,1);
+console.log('4/4 Paystack settlement snapshot schema checks passed.');
+db.close();

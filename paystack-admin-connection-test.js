@@ -5,5 +5,5 @@ for(const x of ["app.get('/api/admin/paystack-connection/status',A","app.put('/a
 for(const x of ['uadsPaystackSecretKey','uadsPaystackWebhookSecret','uadsPaystackLiveConfirm','savePaystackConnection()','testPaystackConnection()','removePaystackConnection()','refreshPaystackConnectionStatus()','Paystack Connection Centre','paystack-connection/test'])assert(html.includes(x),'missing portal UI: '+x);
 assert(server.includes("'/balance'"),'read-only balance endpoint test missing');
 assert(!html.includes('PAYSTACK_SECRET_KEY must be configured only in the hosting environment'),'stale env-only instructions remain');
-assert(pkg.version==='1.4.42','package version not bumped');
+assert(pkg.version==='1.4.69','package version not bumped to 1.4.69');
 console.log('Paystack Admin Connection Centre static tests: 18/18 passed.');
