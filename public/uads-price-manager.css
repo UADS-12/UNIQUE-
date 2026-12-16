@@ -1,0 +1,25 @@
+/* UADS admin price setter (v1.4.72). Brand: pink, orange, white. */
+.pm .pm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin:10px 0}
+.pm .pm-form select,.pm .pm-form input{width:100%;box-sizing:border-box;min-height:44px}
+.pm .pm-live{grid-column:1/-1;margin:0;padding:8px 12px;border-radius:10px;background:#FFF5F9;color:#9C0F48;font-weight:700}
+.pm .pm-go{grid-column:1/-1}.pm .pm-go button{width:100%;min-height:48px;font-size:16px}
+@media(min-width:700px){.pm .pm-go{grid-column:auto}}
+.pm .pm-tools{margin:8px 0;border:1px dashed #F7C9DC;border-radius:10px;padding:2px 10px;background:#FFFBFD}
+.pm .pm-tools summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:#9C0F48}
+.pm .pm-filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pm .pm-filter{min-height:40px;padding:0 14px;border:1px solid #F7C9DC;border-radius:999px;background:#fff;color:#172536;font:inherit;font-weight:650;cursor:pointer}
+.pm .pm-filter[aria-pressed="true"]{background:#FCEAF1;border-color:#E83E8C;color:#9C0F48;box-shadow:inset 0 -3px 0 #E83E8C}
+.pm .pm-filter:focus-visible,.pm .pm-actions button:focus-visible{outline:3px solid #F28C28;outline-offset:2px}
+.pm .pm-scroll{overflow-x:auto;border:1px solid #EADCE3;border-radius:12px;background:#fff}
+.pm .pm-table{width:100%;border-collapse:collapse;font-size:14px}
+.pm .pm-table th,.pm .pm-table td{padding:8px;border-bottom:1px solid #F1E6EB;text-align:left;vertical-align:middle}
+.pm .pm-table thead th{background:#FFF5F9;font-size:12px;color:#526174}
+.pm .pm-table tbody th{font-weight:700}
+.pm .pm-actions{display:flex;flex-wrap:wrap;gap:4px}.pm .pm-actions button{min-height:38px;padding:0 10px;font-size:13px}
+.pm .pm-chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pm .pm-on{background:#FCEAF1;color:#9C0F48}.pm .pm-off{background:#EEF0F3;color:#526174}
+.pm .pm-empty{padding:12px;border:1px dashed #F7C9DC;border-radius:10px}
+.pm .pm-sr{position:absolute;left:-9999px}
+.pm-more{margin:12px 0}.pm-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+@media(max-width:480px){.pm .pm-table{font-size:13px}.pm .pm-table th,.pm .pm-table td{padding:6px 5px}}
+.pm .pm-more-btn{margin-top:8px;min-height:44px;width:100%}

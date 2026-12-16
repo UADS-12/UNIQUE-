@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /app.html
-Disallow: /uads-owner-console
 Sitemap: https://unique-y6sr.onrender.com/sitemap.xml

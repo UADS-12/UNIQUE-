@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="/uads-decorative.css">
 <link rel="stylesheet" href="/uads-feature-visuals.css">
 <link rel="stylesheet" href="/uads-brand-palette.css">
-</head>
+<link rel="stylesheet" href="/uads-site-nav.css"></head>
 <body id="top">
 <header class="top">
 <a class="brand" href="/" aria-label="UADS home"><span class="mark">U</span><span>UNIQUE AND AUTHORISED DATA SHOP<small>UADS · GHANA</small></span></a>
@@ -222,4 +222,5 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installProm
 installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script>
-<footer class="uads-service-links"><p><a href="/status.html">UADS Service Status</a> · <a href="/delivery.html">Track an Order</a> · <a href="/cheap-mtn-data-accra.html">MTN Data in Accra</a> · <a href="/cheap-mtn-data-kumasi.html">MTN Data in Kumasi</a></p></footer></body></html>
+<footer class="uads-service-links"><p><a href="/status.html">UADS Service Status</a> · <a href="/delivery.html">Track an Order</a> · <a href="/cheap-mtn-data-accra.html">MTN Data in Accra</a> · <a href="/cheap-mtn-data-kumasi.html">MTN Data in Kumasi</a></p></footer><script src="/uads-page-menu.js" defer></script>
+</body></html>
