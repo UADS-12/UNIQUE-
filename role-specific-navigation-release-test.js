@@ -19,7 +19,7 @@ const checks=[
  ['agent withdrawal destination exists',agent.includes('id="agent-withdrawals"')],
  ['agent private messages, lessons and statements remain wired',agent.includes('id="agent-private-messages"')&&agent.includes('id="agent-learning"')&&agent.includes('id="agent-statements"')],
  ['customer and agent menus do not expose administrator section destinations',!customerNav.includes('admin-')&&!agentNav.includes('admin-')],
- ['release version and navigation tests are wired',pkg.version==='1.4.69'&&pkg.scripts['test:static'].includes('role-specific-navigation-release-test.js')]
+ ['release version and navigation tests are wired',pkg.version==='1.4.71'&&pkg.scripts['test:static'].includes('role-specific-navigation-release-test.js')]
 ];
 let fail=0;for(const [name,ok] of checks){console.log((ok?'PASS ':'FAIL ')+name);if(!ok)fail++}
 console.log(`Role-specific navigation release checks: ${checks.length-fail}/${checks.length} PASS`);process.exitCode=fail?1:0;

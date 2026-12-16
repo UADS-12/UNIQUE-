@@ -1,0 +1,18 @@
+const fs=require('fs');
+let fails=0;const ok=(n,c)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+n)};
+const html=fs.readFileSync('public/app.html','utf8'),js=fs.readFileSync('public/uads-price-manager.js','utf8'),css=fs.readFileSync('public/uads-price-manager.css','utf8');
+ok('admin page loads the price setter script and styles',html.includes('src="/uads-price-manager.js"')&&html.includes('href="/uads-price-manager.css"'));
+ok('admin price section uses the price setter',html.includes('pmShell(P,NB,CB,CN,PRICING)'));
+ok('old 30 separate MTN price cards are gone',!html.includes('${p.gb}GB bundle</b>')&&!html.includes('Exact supplier bundle code (needed for automatic delivery)'));
+ok('old long flexible bundle cards are gone from the price section',!html.includes('<h4>Flexible bundles</h4>'));
+ok('one form sets a price for MTN, Telecel or AT',js.includes("var NETS = ['MTN', 'TELECEL', 'AT']")&&js.includes('id="pmNet"')&&js.includes('id="pmSize"')&&js.includes('id="pmPrice"')&&js.includes('Set price'));
+ok('only bundles with a price are listed',js.includes('Number(p.price) > 0')&&js.includes('Sizes with no price are not listed'));
+ok('list shows a short first page with Show all',js.includes('show.slice(0, 8)')&&js.includes('pmToggleAll'));
+ok('prices can be edited, hidden or removed from the list',js.includes('pmEditRow')&&js.includes('pmToggle')&&js.includes('pmRemove'));
+ok('saves use the right endpoints',js.includes("'/admin/products/'")&&js.includes("'/admin/network-bundles/'")&&js.includes("'/admin/catalogue/bundles/'"));
+ok('MTN description is kept when saving',js.includes("description: p.description || ''"));
+ok('new Telecel/AT size needs a supplier code',js.includes("POST', '/admin/network-bundles'")&&js.includes('Enter the supplier bundle code'));
+ok('prices are validated before saving',js.includes('Type a price above 0'));
+ok('many sizes can be set at once',js.includes('pmMany')&&js.includes('Price per GB'));
+ok('styles use brand colours',css.includes('#E83E8C')&&css.includes('#F28C28'));
+console.log(fails?`${fails} price setter check(s) failed`:'Price setter checks passed.');process.exit(fails?1:0);

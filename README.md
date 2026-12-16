@@ -360,3 +360,6 @@ Added read-only Paystack transfer verification for agent payouts and UADS busine
 ### v1.4.69 — Hosted CI workflow
 
 Added a GitHub Actions workflow to install exact locked dependencies, run the API readiness check and execute the full test suite on push and pull request. The workflow has not been pushed or run on GitHub; Express-backed API integration remains unverified in this isolated workspace.
+
+### v1.4.71 — Fixed navigation
+Sticky header and navigation on the administrator portal, agent dashboard and agent storefront. Package version, tests and checksums aligned at 1.4.71 (there is no v1.4.70 release). See `UADS-FIXED-NAVIGATION-v1.4.71-2026-12-10.md`.
