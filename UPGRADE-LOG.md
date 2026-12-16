@@ -680,3 +680,7 @@ Added read-only Paystack transfer verification for agent payouts and UADS busine
 ### v1.4.69 — Hosted CI workflow
 
 Added a locked-dependency GitHub Actions test workflow. It must be pushed to the correct repository and run successfully before API integration can be marked verified. No deployment or live payment operation was performed.
+
+### v1.4.71 — Fixed navigation
+
+Header and menu now stay visible while scrolling in `public/app.html`, `public/agent-dashboard.html` and `public/agent-store.html`. Package and lock versions, version tests, source manifest and `CHECKSUMS.sha256` were regenerated for 1.4.71. No v1.4.70 release exists. Four SQLite tests that need Express remain blocked until `npm ci` can run with registry access. No deployment or live payment operation was performed.
