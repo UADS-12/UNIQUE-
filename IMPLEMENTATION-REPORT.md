@@ -830,3 +830,9 @@ A persistent admin-only queue now records settlement transaction mismatches for 
 ## v1.4.69 — CI workflow for dependency recovery
 
 Added a GitHub Actions workflow for Node 22.16.0 to run `npm ci`, API readiness and `npm test` on push and pull request. The workflow is authored but has not been pushed or executed. Local `npm ci` timed out and offline installation lacks `wrappy@1.0.2`; authenticated API integration remains unverified.
+
+## v1.4.71 — Fixed navigation
+
+- Sticky header/navigation added to the administrator portal, agent dashboard and agent storefront pages.
+- Package version, lockfile, version tests, source manifest and package checksums aligned at 1.4.71 (no v1.4.70 release exists).
+- Static suite passes. Four SQLite tests that need Express and bcryptjs are blocked in this workspace (no registry access); no pass is claimed for them. No live payment calls or deployment.
